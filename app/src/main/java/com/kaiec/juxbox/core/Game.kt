@@ -1,0 +1,44 @@
+package com.kaiec.juxbox.core
+
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+enum class Category(val label: String, val emoji: String) {
+    DUEL("Action", "⚡"),
+    BRAIN("Knobeln", "🧠"),
+    PARTY("Party", "🎉"),
+}
+
+/**
+ * Everything a game screen gets from the app.
+ *
+ * @param players number of players chosen in the start sheet. For games that set
+ *   [GameInfo.players] to null (party games that manage their own setup) this is 0.
+ *   Player i (0-based) always uses colour `PlayerColors[i]`.
+ *   For games that allow 1 player against the computer, `players == 1` means "vs. KI".
+ * @param onExit go back to the game list.
+ */
+class GameContext(
+    val players: Int,
+    val onExit: () -> Unit,
+    val sfx: Sfx,
+    val prefs: Prefs,
+)
+
+class GameInfo(
+    val id: String,
+    val title: String,
+    val emoji: String,
+    val tagline: String,
+    val category: Category,
+    val color: Color,
+    /** Allowed player counts for the picker in the start sheet, or null if the game sets up players itself. */
+    val players: IntRange?,
+    /** Short label for the tile, e.g. "2–4" or "3+". */
+    val playersLabel: String,
+    /** How-to-play text shown in the start sheet (2-5 short sentences). */
+    val howTo: String,
+    /** Label for "1 player" in the picker when 1 means "against the computer". */
+    val soloLabel: String? = null,
+    val content: @Composable (GameContext) -> Unit,
+)
