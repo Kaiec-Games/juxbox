@@ -25,7 +25,7 @@
     <string name="g_pinball_how">Hold and release to launch the ball. Tap left or right to move the flippers – shake the phone to nudge the table. Hit the bumpers and collect J-U-X-B-O-X for a multiball! Several players take turns with 3 balls each. With two players there is also a pinball duel.</string>
     <string name="g_tiles">On the Beat</string>
     <string name="g_tiles_tag">Hit the tiles and play the song!</string>
-    <string name="g_tiles_how">Tiles fall in time with the music. Tap them when they reach the line – each one plays a piece of the tune. Hold down the long tiles. A mistake costs a heart, 25 hits in a row bring one back. Two players take turns, or play a duel or a duet facing each other. It\'s most fun with the sound on!</string>
+    <string name="g_tiles_how">Tiles fall in time with the music. Tap them when they reach the line – each one plays a piece of the tune. Hold down the long tiles. Hit exactly on the line and the points multiply; sloppy hits sound dull. A mistake costs a heart, precise hits bring one back. Two players take turns, or play a duel or a duet facing each other. It\'s most fun with the sound on!</string>
     <string name="g_tictactoe">Tic-Tac-Toe</string>
     <string name="g_tictactoe_tag">Three in a row</string>
     <string name="g_tictactoe_how">Take turns placing your mark. The first to get three in a row – across, down or diagonally – wins. On your own, you play against the computer (three difficulty levels).</string>
@@ -149,7 +149,8 @@
     <string name="resume">Resume</string>
     <string name="perfect">Perfect!</string>
     <string name="good">Good</string>
-    <string name="okay">Okay</string>
+    <string name="hit_early">Too early</string>
+    <string name="hit_late">Too late</string>
     <string name="miss">Miss!</string>
     <string name="time_out">Time out!</string>
     <string name="back_soon">You\'ll be back in a moment</string>

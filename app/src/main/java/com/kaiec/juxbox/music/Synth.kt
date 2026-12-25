@@ -526,6 +526,12 @@ class Kit(seed: Int) {
         }
     }.also { if (tunes.size > 80) tunes.remove(tunes.keys.first()) }
 
+    private val shines = HashMap<Int, Bus>()
+    /** Bell above a note of the tune, for a perfect hit. */
+    fun shine(note: Int): Bus = shines.getOrPut(note) {
+        Bus((Mallet.STEEL.seconds * RATE).toInt()).also { v.mallet(it, 0, (if (note < 76) note + 24 else note + 12), 0.11, Mallet.STEEL) }
+    }
+
     fun riser(b: Bus, at: Int, len: Double, gain: Double) = play(b, at, gain, 0.0, len, "riser ${ms(len)}") { v.riser(it, 0, len, 1.0) }
 }
 

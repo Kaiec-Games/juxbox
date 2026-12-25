@@ -21,7 +21,12 @@ import kotlin.math.min
  */
 class MusicPlayer(private val piece: Piece, private val audible: Boolean, echo: Double) {
     /** Asked to sound at [due]; [from] is where it really began, which may be later. */
-    private class Voice(val note: Note, val sound: Bus, val due: Long) { var from = -1L; var cutAt = Long.MAX_VALUE }
+    private class Voice(val note: Note, val sound: Bus, val due: Long, val dull: Boolean) {
+        var from = -1L
+        /** Sample at which the finger let go; -1 = rings to its end. */
+        var cutAt = -1L
+        var lowL = 0f; var lowR = 0f
+    }
 
     private val blocks = LinkedBlockingQueue<Block>(3)
     @Volatile private var written = false       // the band has played its last bar
@@ -82,13 +87,15 @@ class MusicPlayer(private val piece: Piece, private val audible: Boolean, echo: 
     fun frame(nanos: Long): Double { shown = max(shown, time(nanos)); return shown }
 
     /**
-     * Sounds [notes] for a tap at [tap]. A tap that is a little early is put right on the beat, so
-     * the music stays in time even if the finger isn't; a late one sounds at once.
+     * Sounds [notes] for a tap at [tap]. A decent tap that is a little early is put right on the
+     * beat, a late one sounds at once. A [sloppy] one is heard as it was: off the beat, and muffled.
+     * A [perfect] one gets a little bell on top.
      */
-    fun play(notes: List<Note>, tap: Double) {
+    fun play(notes: List<Note>, tap: Double, perfect: Boolean, sloppy: Boolean) {
         val first = notes.firstOrNull() ?: return
-        val shift = min(tap + 0.12 - first.start, 0.0)
-        for (n in notes) n.sound?.let { triggers += Voice(n, it, ((n.start + shift) * RATE).toLong()) }
+        val shift = if (sloppy) tap - first.start else min(tap + 0.12 - first.start, 0.0)
+        for (n in notes) n.sound?.let { triggers += Voice(n, it, ((n.start + shift) * RATE).toLong(), sloppy) }
+        if (perfect) first.shine?.let { triggers += Voice(first, it, ((first.start + shift) * RATE).toLong(), false) }
     }
 
     fun cut(note: Note) { cuts += note }
@@ -151,11 +158,14 @@ class MusicPlayer(private val piece: Piece, private val audible: Boolean, echo: 
                     val v = it.next(); val from = v.from; val s = v.sound
                     for (i in max(0, (from - pos).toInt()) until CHUNK) {
                         val k = (pos + i - from).toInt(); if (k >= s.size) break
-                        val g = if (pos + i > v.cutAt) 1f - (pos + i - v.cutAt) / 3000f else 1f
+                        val g = if (v.cutAt >= 0) 1f - (pos + i - v.cutAt) / 3000f else 1f
                         if (g <= 0f) break
-                        ml[i] += s.l[k] * g; mr[i] += s.r[k] * g
+                        if (v.dull) {
+                            v.lowL += (s.l[k] - v.lowL) * DULL; v.lowR += (s.r[k] - v.lowR) * DULL
+                            ml[i] += v.lowL * g * 0.8f; mr[i] += v.lowR * g * 0.8f
+                        } else { ml[i] += s.l[k] * g; mr[i] += s.r[k] * g }
                     }
-                    if (pos + CHUNK - from >= s.size || pos > v.cutAt + 3000) it.remove()
+                    if (pos + CHUNK - from >= s.size || v.cutAt >= 0 && pos > v.cutAt + 3000) it.remove()
                 }
 
                 // ---- together
@@ -198,6 +208,8 @@ class MusicPlayer(private val piece: Piece, private val audible: Boolean, echo: 
         const val CHUNK = 240
         const val BACK = 0.68f
         const val TUNE = 1.25f
+        /** Low-pass at about 500 Hz. */
+        const val DULL = 0.065f
 
         /** Soft clipping instead of crackling when it gets loud. */
         fun pcm(x: Float): Short { val v = x.coerceIn(-1.5f, 1.5f); return ((v - v * v * v * (4f / 27f)) * 32000).toInt().toShort() }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -171,12 +172,12 @@ private fun SongMenu(
 ) {
     GameScreen(tr(R.string.g_tiles), ctx.onExit) {
         Column(Modifier.padding(horizontal = 16.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (l in Level.entries) Pill("${l.emoji} ${l.label}", l == level, { onLevel(l) }, color = Jux.Mint)
             }
             if (ctx.players == 2) {
                 Gap(10.dp)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (m in TileMode.entries) Pill(m.label, m == mode, { onMode(m) }, color = Jux.Sun)
                 }
                 Gap(6.dp)
@@ -317,7 +318,7 @@ private fun Turns(ctx: GameContext, pick: Pick, again: () -> Unit, menu: () -> U
 // The game itself
 
 /** A short-lived effect on one lane. [grade] null = mistake. */
-private class Spark(val lane: Int, val born: Double, val color: Color, val grade: Grade?)
+private class Spark(val lane: Int, val born: Double, val color: Color, val grade: Grade?, val late: Boolean = false)
 
 /** What one side of the screen shows besides the tiles. */
 private class Side(val player: TilePlayer, val color: Color, val color2: Color) {
@@ -365,8 +366,8 @@ private class Session(val ctx: GameContext, val pick: Pick, turn: Int) {
     private fun react(s: Side, e: TileEvent, t: Double) {
         when (e) {
             is TileEvent.Hit -> {
-                if (!e.tile.sounded) { e.tile.sounded = true; music.play(e.tile.notes, t) }
-                s.sparks += Spark(e.lane, time, s.color, e.grade)
+                if (!e.tile.sounded) { e.tile.sounded = true; music.play(e.tile.notes, t, e.grade == Grade.PERFECT, e.grade == Grade.OK) }
+                s.sparks += Spark(e.lane, time, s.color, e.grade, e.late)
                 if (e.grade == Grade.PERFECT) ctx.sfx.buzz(8)
             }
             is TileEvent.HoldDone -> s.sparks += Spark(e.lane, time, s.color2, Grade.PERFECT)
@@ -508,14 +509,14 @@ private fun DrawScope.drawLanes(s: Session, side: Side, measurer: TextMeasurer) 
     for (l in 1 until LANES) drawLine(Color.White.copy(alpha = 0.1f), Offset(l * lw, 0f), Offset(l * lw, h), 1.5.dp.toPx())
 
     // ---- streak, big and faint behind the tiles
-    if (p.streak >= 5 && !out) {
-        text("${p.streak}", if (solo) 84f else 52f, Color.White.copy(alpha = 0.16f), w / 2, line * 0.42f, 1f + 0.08f * beat)
-        if (p.multiplier > 1) text("×${p.multiplier}", if (solo) 34f else 24f, Jux.Sun.copy(alpha = 0.55f), w / 2, line * (if (solo) 0.52f else 0.6f))
-    }
+    if (p.streak >= 5 && !out) text("${p.streak}", if (solo) 84f else 52f, Color.White.copy(alpha = 0.16f), w / 2, line * 0.42f, 1f + 0.08f * beat)
+    if (p.multiplier > 1 && !out) text("×${p.multiplier}", if (solo) 44f else 28f, Jux.Sun.copy(alpha = 0.75f), w / 2, line * (if (solo) 0.53f else 0.62f), 1f + 0.12f * beat)
 
     // ---- the line
     drawRect(side.color.copy(alpha = 0.10f + 0.1f * beat), Offset(0f, line - th / 2), Size(w, th))
     drawLine(lerp(side.color, Color.White, 0.55f), Offset(0f, line), Offset(w, line), 3.dp.toPx())
+    // perfect hits fill it with gold until the next multiplier
+    if (!out && p.heatShare > 0) (w / 2 * p.heatShare).let { drawLine(Jux.Sun, Offset(w / 2 - it, line), Offset(w / 2 + it, line), 6.dp.toPx()) }
 
     // ---- tiles, the next one on top
     val pad = 4.dp.toPx(); val round = CornerRadius(14.dp.toPx())
@@ -564,7 +565,7 @@ private fun DrawScope.drawLanes(s: Session, side: Side, measurer: TextMeasurer) 
     }
     side.sparks.lastOrNull()?.let { k ->
         val a = ((now - k.born) / 0.6).toFloat().coerceIn(0f, 1f)
-        val label = when (k.grade) { Grade.PERFECT -> tr(R.string.perfect); Grade.GOOD -> tr(R.string.good); Grade.OK -> tr(R.string.okay); null -> tr(R.string.miss) }
+        val label = when (k.grade) { Grade.PERFECT -> tr(R.string.perfect); Grade.GOOD -> tr(R.string.good); Grade.OK -> tr(if (k.late) R.string.hit_late else R.string.hit_early); null -> tr(R.string.miss) }
         val color = when (k.grade) { Grade.PERFECT -> Jux.Sun; Grade.GOOD -> Jux.Mint; Grade.OK -> Jux.Sky; null -> Jux.Coral }
         text(label, if (solo) 30f else 24f, color.copy(alpha = 1 - a * a), w / 2, line + (h - line) * 0.45f, 1f + 0.35f * exp(-a * 9))
     }

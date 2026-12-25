@@ -29,6 +29,7 @@ class Band(seed: Int = 1) {
 
     fun play(b: Bar): Block {
         for (n in b.notes) n.sound = kit.tune(n.lead, n.pitch, min(n.len * 0.95, 2.5))
+        for (n in b.notes) n.shine = kit.shine(n.pitch)
         if (b.last) finale(b) else Player(b).run()
         return mix(b)
     }

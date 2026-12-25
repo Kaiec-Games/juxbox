@@ -93,14 +93,18 @@ class TileChart(private val piece: Piece, private val level: Level, private val 
 /** Hearts, for one player or shared by two. */
 class Life {
     var hearts = MAX_HEARTS
-    private var streak = 0
+    private var charge = 0
     private var safeUntil = -1.0
 
-    fun hit() { if (++streak % 25 == 0 && hearts in 1 until MAX_HEARTS) hearts++ }
+    /** Good hits bring a heart back, perfect ones twice as fast, sloppy ones not at all. */
+    fun hit(g: Grade) {
+        charge += when (g) { Grade.PERFECT -> 2; Grade.GOOD -> 1; Grade.OK -> 0 }
+        if (charge >= 40) { charge = 0; if (hearts in 1 until MAX_HEARTS) hearts++ }
+    }
 
     /** True if it cost a heart; right after a mistake the next one is free. */
     fun miss(time: Double): Boolean {
-        streak = 0
+        charge = 0
         if (time < safeUntil || hearts == 0) return false
         safeUntil = time + 0.8; hearts--
         return true
@@ -112,7 +116,7 @@ class Life {
 /** What just happened, for sound and effects. */
 sealed interface TileEvent {
     val lane: Int
-    class Hit(val tile: Tile, val grade: Grade) : TileEvent { override val lane get() = tile.lane }
+    class Hit(val tile: Tile, val grade: Grade, val late: Boolean) : TileEvent { override val lane get() = tile.lane }
     class Miss(override val lane: Int, val cost: Boolean) : TileEvent
     class HoldDone(val tile: Tile) : TileEvent { override val lane get() = tile.lane }
     class LetGo(val tile: Tile) : TileEvent { override val lane get() = tile.lane }
@@ -135,7 +139,11 @@ class TilePlayer(private val chart: TileChart, private val level: Level, val ind
     /** Knocked out in the duel until this time. */
     var outUntil = -1.0
 
-    val multiplier get() = 1 + minOf(3, streak / 20)
+    /** Grows with perfect hits only; good ones keep it, sloppy ones cost a step, a mistake all of it. */
+    private var heat = 0
+    val multiplier get() = 1 + heat / HEAT
+    /** How far it is to the next multiplier, 0..1; 1 = at the top. */
+    val heatShare get() = if (heat == 3 * HEAT) 1f else heat % HEAT / HEAT.toFloat()
     /** Share of the possible points so far, 0..1. */
     val accuracy: Double get() {
         val n = grades.sum() + missed
@@ -156,7 +164,7 @@ class TilePlayer(private val chart: TileChart, private val level: Level, val ind
             val t = chart.tiles[i]; val d = t.at - time
             if (d > EARLY) break
             if (!mine(t) || state(i) != TileState.OPEN) continue
-            if (t.lane == lane) return hit(i, t, abs(d))
+            if (t.lane == lane) return hit(i, t, d)
             if (d < 0.28 && (near < 0 || abs(d) < abs(chart.tiles[near].at - time))) near = i
         }
         // a bouncing finger, or tapping along while nothing is due, is no mistake
@@ -165,18 +173,20 @@ class TilePlayer(private val chart: TileChart, private val level: Level, val ind
         return miss(lane, time)
     }
 
-    private fun hit(i: Int, t: Tile, off: Double): TileEvent {
+    private fun hit(i: Int, t: Tile, early: Double): TileEvent {
+        val off = abs(early)
         val g = when { off <= level.perfect -> Grade.PERFECT; off <= level.perfect * 2 -> Grade.GOOD; else -> Grade.OK }
         if (t.hold > 0) { set(i, TileState.HELD); held[t.lane] = t; heldIndex[t.lane] = i } else set(i, TileState.HIT)
         lastHit[t.lane] = t.at
         streak++; bestStreak = maxOf(bestStreak, streak)
+        heat = when (g) { Grade.PERFECT -> minOf(3 * HEAT, heat + 1); Grade.GOOD -> heat; Grade.OK -> maxOf(0, heat - HEAT) }
         grades[g.ordinal]++; score += g.points * multiplier
-        life.hit()
-        return TileEvent.Hit(t, g)
+        life.hit(g)
+        return TileEvent.Hit(t, g, early < 0)
     }
 
     private fun miss(lane: Int, time: Double): TileEvent {
-        streak = 0; missed++
+        streak = 0; heat = 0; missed++
         return TileEvent.Miss(lane, life.miss(time))
     }
 
@@ -206,5 +216,7 @@ class TilePlayer(private val chart: TileChart, private val level: Level, val ind
         /** How early and how late (seconds) a tile can still be hit. */
         const val EARLY = 0.34
         const val LATE = 0.2
+        /** Perfect hits per step of the multiplier. */
+        const val HEAT = 8
     }
 }

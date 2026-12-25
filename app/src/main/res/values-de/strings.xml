@@ -24,7 +24,7 @@
     <string name="g_pinball_how">Gedrückt halten und loslassen schießt die Kugel ab. Tippe links oder rechts, um die Flipper zu bewegen – Handy schütteln gibt einen Rempler. Triff die Bumper und sammle J-U-X-B-O-X für einen Multiball! Mehrere Spieler wechseln sich ab, jeder hat 3 Kugeln. Zu zweit gibt es zusätzlich das Flipper-Duell.</string>
     <string name="g_tiles">Taktfieber</string>
     <string name="g_tiles_tag">Triff die Kacheln und spiel den Song!</string>
-    <string name="g_tiles_how">Kacheln fallen im Takt der Musik. Tippe sie an, wenn sie die Linie erreichen – jede spielt ein Stück der Melodie. Lange Kacheln hältst du gedrückt. Ein Fehler kostet ein Herz, 25 Treffer am Stück bringen eins zurück. Zu zweit spielt ihr abwechselnd, als Duell oder als Duett gegenüber. Mit Ton macht es am meisten Spaß!</string>
+    <string name="g_tiles_how">Kacheln fallen im Takt der Musik. Tippe sie an, wenn sie die Linie erreichen – jede spielt ein Stück der Melodie. Lange Kacheln hältst du gedrückt. Triffst du genau auf der Linie, vervielfachen sich die Punkte. Ungenaue Treffer klingen dumpf. Ein Fehler kostet ein Herz, genaue Treffer bringen eins zurück. Zu zweit spielt ihr abwechselnd, als Duell oder als Duett gegenüber. Mit Ton macht es am meisten Spaß!</string>
     <string name="g_tictactoe">Tic-Tac-Toe</string>
     <string name="g_tictactoe_tag">Drei in einer Reihe</string>
     <string name="g_tictactoe_how">Abwechselnd ein Zeichen setzen. Wer zuerst drei in einer Reihe hat – waagrecht, senkrecht oder diagonal – gewinnt. Allein spielst du gegen den Computer (mit drei Schwierigkeitsstufen).</string>
@@ -148,7 +148,8 @@
     <string name="resume">Weiter</string>
     <string name="perfect">Perfekt!</string>
     <string name="good">Gut</string>
-    <string name="okay">Okay</string>
+    <string name="hit_early">Zu früh</string>
+    <string name="hit_late">Zu spät</string>
     <string name="miss">Daneben!</string>
     <string name="time_out">Auszeit!</string>
     <string name="back_soon">Gleich geht\'s weiter</string>

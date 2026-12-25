@@ -7,6 +7,8 @@ import kotlin.random.Random
 class Note(val start: Double, val len: Double, val pitch: Int, val step: Int, val lead: Lead) {
     /** Its sound; the band puts it here when it plays the bar, long before the note is due. */
     @Volatile var sound: Bus? = null
+    /** A small bell on top, the reward for a perfect hit. */
+    @Volatile var shine: Bus? = null
 }
 
 /** One bar with everything the band and the tiles need to know about it. */
