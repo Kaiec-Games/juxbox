@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kaiec.juxbox.core.GameContext
+import com.kaiec.juxbox.core.Prefs
 import com.kaiec.juxbox.core.Sound
 import com.kaiec.juxbox.ui.BigLabel
 import com.kaiec.juxbox.ui.Card
@@ -90,7 +91,7 @@ private enum class Step {
     MORNING, HUNTER, HUNTER_RESULT, DAY_VOTE, DAY_RESULT, OVER,
 }
 
-private class WolfGame {
+private class WolfGame(prefs: Prefs) {
     var step by mutableStateOf(Step.SETUP)
     var names: List<String> = emptyList()
     var roles: List<Role> = emptyList()
@@ -108,11 +109,11 @@ private class WolfGame {
     var hunterResume = Step.DAY_VOTE
     var winnerWolves: Boolean? = null
 
-    // settings (kept for "Nochmal")
-    var wolves by mutableIntStateOf(0)
-    var useSeer by mutableStateOf(true)
-    var useWitch by mutableStateOf(true)
-    var useHunter by mutableStateOf(false)
+    // settings; 0 wolves = as many as suit the group
+    var wolves by prefs.intChoice("werewolf_wolves", 0)
+    var useSeer by prefs.flagChoice("werewolf_seer", true)
+    var useWitch by prefs.flagChoice("werewolf_witch", true)
+    var useHunter by prefs.flagChoice("werewolf_hunter", false)
 
     fun isAlive(i: Int) = alive.getOrElse(i) { false }
     fun aliveWith(r: Role) = roles.indices.any { roles[it] == r && isAlive(it) }
@@ -193,8 +194,8 @@ private class WolfGame {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun WerewolfGame(ctx: GameContext) {
-    val g = remember { WolfGame() }
-    var speak by remember { mutableStateOf(ctx.prefs.getInt("werewolf_tts", 1) == 1) }
+    val g = remember { WolfGame(ctx.prefs) }
+    var speak by remember { ctx.prefs.flagChoice("werewolf_tts", true) }
     var showRoles by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val tts = remember { arrayOfNulls<TextToSpeech>(1) }
@@ -228,7 +229,7 @@ fun WerewolfGame(ctx: GameContext) {
                 Spacer(Modifier.width(8.dp))
                 RoundButton(
                     if (speak) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
-                    { speak = !speak; ctx.prefs.putInt("werewolf_tts", if (speak) 1 else 0); if (!speak) { tts[0]?.stop(); queueNext[0] = false } },
+                    { speak = !speak; if (!speak) { tts[0]?.stop(); queueNext[0] = false } },
                     contentDescription = tr(R.string.read_aloud),
                 )
             }

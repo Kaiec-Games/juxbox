@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.animateFloatAsState
@@ -23,7 +24,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -131,7 +131,7 @@ private fun TugHalf(p: Int, modifier: Modifier, taps: Int, bump: Int, onTap: () 
             Modifier.align(Alignment.CenterStart).padding(start = 28.dp, top = 80.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("💪", fontSize = 56.sp, modifier = Modifier.scale(s))
+            Text("💪", fontSize = 56.sp, modifier = Modifier.zoom(s))
             BigLabel(tr(R.string.tap_big), color = Color.White, size = 40)
         }
         Text(

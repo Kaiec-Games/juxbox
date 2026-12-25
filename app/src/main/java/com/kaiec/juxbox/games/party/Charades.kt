@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
@@ -50,7 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -96,17 +96,15 @@ internal fun ForeheadGame(
 ) {
     val prefs = ctx.prefs
     var phase by remember { mutableStateOf(HuPhase.SETUP) }
-    var deckName by remember {
-        mutableStateOf(prefs.getString("${prefKey}_deck", null)?.takeIf { n -> decks.any { it.name == n } } ?: decks.first().name)
-    }
-    var seconds by remember { mutableIntStateOf(prefs.getInt("${prefKey}_len", 60).takeIf { it in listOf(30, 60, 90) } ?: 60) }
+    var chosenDeck by remember { prefs.textChoice("${prefKey}_deck", decks.first().name) }
+    // unknown after a change of language
+    val deckName = chosenDeck.takeIf { n -> decks.any { it.name == n } } ?: decks.first().name
+    var seconds by remember { prefs.intChoice("${prefKey}_len", 60) }
     val shuffles = remember { HashMap<String, ShuffleDeck<String>>() }
     var round by remember { mutableIntStateOf(0) }
     var results by remember { mutableStateOf(listOf<Pair<String, Boolean>>()) }
 
     fun startRound() {
-        prefs.putString("${prefKey}_deck", deckName)
-        prefs.putInt("${prefKey}_len", seconds)
         round++
         phase = HuPhase.PLAY
         ctx.sfx.play(Sound.TAP)
@@ -132,7 +130,7 @@ internal fun ForeheadGame(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     for (d in decks) {
-                        Pill("${d.emoji} ${d.name}", d.name == deckName, { deckName = d.name; ctx.sfx.play(Sound.TAP) }, color = Jux.Pink)
+                        Pill("${d.emoji} ${d.name}", d.name == deckName, { chosenDeck = d.name; ctx.sfx.play(Sound.TAP) }, color = Jux.Pink)
                     }
                 }
                 Gap(14.dp)
@@ -175,10 +173,10 @@ internal fun ForeheadGame(
                 pop.animateTo(1f, spring(dampingRatio = 0.4f, stiffness = 300f))
             }
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (good >= 8) "🤩" else if (good > 0) "🎉" else "😅", fontSize = 56.sp, modifier = Modifier.scale(pop.value))
+                Text(if (good >= 8) "🤩" else if (good > 0) "🎉" else "😅", fontSize = 56.sp, modifier = Modifier.zoom(pop.value))
                 BigLabel(
                     if (good == 1) tr(R.string.guessed_one) else tr(R.string.guessed_x, good),
-                    Modifier.scale(pop.value), Jux.Mint, 44,
+                    Modifier.zoom(pop.value), Jux.Mint, 44,
                 )
                 Text(
                     tr(R.string.passed_x, results.size - good), color = Jux.Muted, style = MaterialTheme.typography.titleMedium,
@@ -357,7 +355,7 @@ private fun ForeheadRound(
                             Text("📱", fontSize = 64.sp)
                             BigLabel(tr(R.string.to_forehead), color = Jux.Sun, size = 48)
                         }
-                        in 1..3 -> BigLabel("$countdown", Modifier.scale(cdPop.value), Jux.Sun, 110)
+                        in 1..3 -> BigLabel("$countdown", Modifier.zoom(cdPop.value), Jux.Sun, 110)
                         else -> {
                             Text(
                                 if (timeLeft > 0) "⏱ $timeLeft" else tr(R.string.time_up_clock),

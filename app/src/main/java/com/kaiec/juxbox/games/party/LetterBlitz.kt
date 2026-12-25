@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
@@ -34,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -65,7 +65,7 @@ fun LetterBlitzGame(ctx: GameContext) {
     var phase by remember { mutableStateOf(LbPhase.SETUP) }
     var names by remember { mutableStateOf(listOf<String>()) }
     val scores = remember { mutableStateListOf<Int>() }
-    var timerOn by remember { mutableStateOf(ctx.prefs.getInt("letters_timer", 1) == 1) }
+    var timerOn by remember { ctx.prefs.flagChoice("letters_timer", true) }
     var card by remember { mutableIntStateOf(0) }
     var category by remember { mutableStateOf("") }
     var letter by remember { mutableStateOf(' ') } // ' ' = none yet, so 'A' can be the first letter
@@ -107,7 +107,6 @@ fun LetterBlitzGame(ctx: GameContext) {
             LbPhase.SETUP -> PlayerNamesSetup(
                 ctx.prefs, min = 2, max = 12,
                 onStart = {
-                    ctx.prefs.putInt("letters_timer", if (timerOn) 1 else 0)
                     ctx.sfx.play(Sound.GO)
                     startGame(it)
                 },
@@ -149,7 +148,7 @@ fun LetterBlitzGame(ctx: GameContext) {
                     }
                     Gap(6.dp)
                     Row(
-                        Modifier.fillMaxWidth().scale(pop.value).clip(RoundedCornerShape(28.dp))
+                        Modifier.fillMaxWidth().zoom(pop.value).clip(RoundedCornerShape(28.dp))
                             .background(Jux.Surface).padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

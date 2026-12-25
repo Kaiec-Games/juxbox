@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.fade
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
@@ -32,9 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
@@ -98,7 +98,7 @@ internal fun <T> PartyPillRow(
             val on = enabled(o)
             Pill(
                 label(o), o == selected && on, { if (on) onSelect(o) },
-                if (on) Modifier else Modifier.alpha(0.35f),
+                Modifier.fade(if (on) 1f else 0.35f),
                 color = color,
             )
         }
@@ -183,15 +183,15 @@ internal fun PartyWinnerScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Gap(8.dp)
-            Text(if (best > 0) "🏆" else "🤷", fontSize = 64.sp, modifier = Modifier.scale(pop.value))
+            Text(if (best > 0) "🏆" else "🤷", fontSize = 64.sp, modifier = Modifier.zoom(pop.value))
             when {
                 best == 0 -> BigLabel(tr(R.string.nobody_scored), color = Jux.Sun, size = 34)
                 winners.size == 1 -> {
-                    BigLabel(names[winners[0]], Modifier.scale(pop.value), PlayerColors[winners[0]], 46)
+                    BigLabel(names[winners[0]], Modifier.zoom(pop.value), PlayerColors[winners[0]], 46)
                     BigLabel(tr(R.string.wins), color = Jux.Sun, size = 30)
                 }
                 else -> {
-                    BigLabel(tr(R.string.draw), Modifier.scale(pop.value), Jux.Sun, 40)
+                    BigLabel(tr(R.string.draw), Modifier.zoom(pop.value), Jux.Sun, 40)
                     Text(
                         winners.joinToString(" & ") { names[it] }, color = Jux.Muted,
                         style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,

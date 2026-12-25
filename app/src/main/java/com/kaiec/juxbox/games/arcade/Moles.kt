@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.ui.fade
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
@@ -32,9 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -187,11 +187,11 @@ private fun Hole(pop: Pop?, hit: Boolean, modifier: Modifier, emojiSp: Float, on
         )
         if (shown != null) {
             if (shown.type == MoleType.GOLD && up > 0.05f) {
-                Box(Modifier.fillMaxSize(0.82f).scale(up).clip(CircleShape).background(Jux.Sun.copy(alpha = 0.55f)))
+                Box(Modifier.fillMaxSize(0.82f).zoom(up).clip(CircleShape).background(Jux.Sun.copy(alpha = 0.55f)))
             }
             Text(
                 shown.type.emoji, fontSize = emojiSp.sp,
-                modifier = Modifier.offset(y = (-8).dp + 26.dp * (1f - up)).scale(0.4f + 0.6f * up).alpha(up.coerceIn(0f, 1f)),
+                modifier = Modifier.offset(y = (-8).dp + 26.dp * (1f - up)).zoom(0.4f + 0.6f * up).fade(up.coerceIn(0f, 1f)),
             )
         }
         if (hit && pop != null) {

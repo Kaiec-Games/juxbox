@@ -35,7 +35,6 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -76,10 +75,10 @@ fun Countdown(sfx: Sfx, onDone: () -> Unit, mirrored: Boolean = true, from: Int 
         val label = if (n == 0) tr(R.string.go_big) else "$n"
         val color = listOf(Jux.Mint, Jux.Coral, Jux.Orange, Jux.Sun)[n.coerceIn(0, 3)]
         if (mirrored) {
-            BigLabel(label, Modifier.align(Alignment.Center).padding(bottom = 260.dp).rotate(180f).scale(scale.value), color, 90)
-            BigLabel(label, Modifier.align(Alignment.Center).padding(top = 260.dp).scale(scale.value), color, 90)
+            BigLabel(label, Modifier.align(Alignment.Center).padding(bottom = 260.dp).rotate(180f).zoom(scale.value), color, 90)
+            BigLabel(label, Modifier.align(Alignment.Center).padding(top = 260.dp).zoom(scale.value), color, 90)
         } else {
-            BigLabel(label, Modifier.align(Alignment.Center).scale(scale.value), color, 110)
+            BigLabel(label, Modifier.align(Alignment.Center).zoom(scale.value), color, 110)
         }
     }
 }
@@ -156,7 +155,7 @@ fun ResultOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 if (subtitle != null) Text(subtitle, color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                BigLabel(title, Modifier.scale(pop.value).padding(horizontal = 24.dp), color, 44)
+                BigLabel(title, Modifier.zoom(pop.value).padding(horizontal = 24.dp), color, 44)
             }
         }
         Column(
@@ -165,7 +164,7 @@ fun ResultOverlay(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            BigLabel(title, Modifier.scale(pop.value), color, 48)
+            BigLabel(title, Modifier.zoom(pop.value), color, 48)
             if (subtitle != null) Text(subtitle, color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             if (scores.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {

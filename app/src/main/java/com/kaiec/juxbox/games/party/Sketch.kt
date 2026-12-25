@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
@@ -47,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -202,10 +202,10 @@ fun SketchGame(ctx: GameContext) {
                             SkEnd.GAVE_UP -> tr(R.string.gave_up)
                             SkEnd.TIME -> tr(R.string.time_up)
                         },
-                        Modifier.scale(pop.value), if (end == SkEnd.GUESSED) Jux.Mint else Jux.Coral, 40,
+                        Modifier.zoom(pop.value), if (end == SkEnd.GUESSED) Jux.Mint else Jux.Coral, 40,
                     )
                     Text(tr(R.string.word_was), color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
-                    BigLabel(term, Modifier.scale(pop.value), Jux.Sun, if (term.length > 12) 36 else 46)
+                    BigLabel(term, Modifier.zoom(pop.value), Jux.Sun, if (term.length > 12) 36 else 46)
                     if (end == SkEnd.GUESSED && guesser >= 0) {
                         Gap(4.dp)
                         Text(
@@ -356,7 +356,7 @@ private fun SketchBoard(
                 SketchPalette.forEachIndexed { i, c ->
                     val sel = !eraser && colorIdx == i
                     Box(
-                        Modifier.size(34.dp).scale(if (sel) 1.12f else 1f).clip(CircleShape).background(c)
+                        Modifier.size(34.dp).zoom(if (sel) 1.12f else 1f).clip(CircleShape).background(c)
                             .border(if (sel) 3.dp else 1.dp, if (sel) Color.White else Jux.Surface3, CircleShape)
                             .clickable { colorIdx = i; eraser = false; ctx.sfx.play(Sound.TAP, 0.5f) },
                     )

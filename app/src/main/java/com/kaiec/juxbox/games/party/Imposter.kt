@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import android.os.SystemClock
@@ -34,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -69,9 +69,11 @@ fun ImposterGame(ctx: GameContext) {
     val prefs = ctx.prefs
     var phase by remember { mutableStateOf(ImpPhase.SETUP) }
     var names by remember { mutableStateOf(listOf<String>()) }
-    var impCount by remember { mutableIntStateOf(prefs.getInt("imp_count", 1).coerceIn(1, 3)) }
-    var category by remember { mutableStateOf(prefs.getString("imp_cat", IMP_ALL)?.takeIf { n -> ImposterCategories.any { it.name == n } } ?: IMP_ALL) }
-    var hint by remember { mutableStateOf(prefs.getInt("imp_hint", 1) == 1) }
+    var impCount by remember { prefs.intChoice("imp_count", 1) }
+    var chosenCategory by remember { prefs.textChoice("imp_cat", IMP_ALL) }
+    // unknown after a change of language
+    val category = chosenCategory.takeIf { n -> ImposterCategories.any { it.name == n } } ?: IMP_ALL
+    var hint by remember { prefs.flagChoice("imp_hint", true) }
 
     var word by remember { mutableStateOf("") }
     var wordCat by remember { mutableStateOf("") }
@@ -105,16 +107,13 @@ fun ImposterGame(ctx: GameContext) {
                 ctx.prefs, min = 3, max = 20,
                 onStart = {
                     names = it
-                    prefs.putInt("imp_count", impCount)
-                    prefs.putString("imp_cat", category)
-                    prefs.putInt("imp_hint", if (hint) 1 else 0)
                     ctx.sfx.play(Sound.GO)
                     newRound()
                 },
                 extra = { count ->
                     ImposterOptions(
                         count, impCount, { impCount = it; ctx.sfx.play(Sound.TAP) },
-                        category, { category = it; ctx.sfx.play(Sound.TAP) },
+                        category, { chosenCategory = it; ctx.sfx.play(Sound.TAP) },
                         hint, { hint = !hint; ctx.sfx.play(Sound.TAP) },
                     )
                 },
@@ -233,7 +232,7 @@ private fun ImposterRevealCard(
             else -> Jux.Sky
         }
         Box(
-            Modifier.fillMaxWidth().weight(1f).scale(scale)
+            Modifier.fillMaxWidth().weight(1f).zoom(scale)
                 .clip(RoundedCornerShape(32.dp))
                 .background(Brush.verticalGradient(listOf(cardColor, cardColor.copy(alpha = 0.75f))))
                 .border(3.dp, if (pressed) Color.White.copy(alpha = 0.6f) else Jux.Surface3, RoundedCornerShape(32.dp))
@@ -317,8 +316,8 @@ private fun ImposterDiscussion(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Gap(12.dp)
-        Text("🎤", fontSize = 64.sp, modifier = Modifier.scale(pop.value))
-        BigLabel(starterName, Modifier.scale(pop.value), starterColor, 44)
+        Text("🎤", fontSize = 64.sp, modifier = Modifier.zoom(pop.value))
+        BigLabel(starterName, Modifier.zoom(pop.value), starterColor, 44)
         BigLabel(tr(R.string.goes_first), color = Jux.Sun, size = 30)
         Gap(14.dp)
         com.kaiec.juxbox.ui.Card(Modifier.fillMaxWidth()) {
@@ -415,7 +414,7 @@ private fun ImposterResolution(
             )
             Gap(8.dp)
             FlowRow(
-                Modifier.fillMaxWidth().scale(pop.value),
+                Modifier.fillMaxWidth().zoom(pop.value),
                 horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -462,7 +461,7 @@ private fun ImposterResolution(
                 ResStep.WORD_CHECK, ResStep.END -> {
                     Text(tr(R.string.imp_word_was), color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
                     Gap(4.dp)
-                    BigLabel(word, Modifier.scale(pop.value), Jux.Sun, if (word.length > 12) 40 else 52)
+                    BigLabel(word, Modifier.zoom(pop.value), Jux.Sun, if (word.length > 12) 40 else 52)
                     Text("($wordCat)", color = Jux.Faint, style = MaterialTheme.typography.titleMedium)
                     Gap(16.dp)
                     if (step == ResStep.WORD_CHECK) {

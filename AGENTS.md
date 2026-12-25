@@ -64,7 +64,7 @@ The whole app runs fullscreen: `MainActivity` hides the system bars (immersive m
 
 **Music** (`music/`, for Taktfieber): computed live, no assets. `Synth.kt` (instruments, from the sister app Snyda), `Songs.kt` (songs in a small text notation that is checked when the list loads: every bar has 16 sixteenths), `Piece.kt` (songs and the endless generator as a stream of bars), `Band.kt` (accompaniment patterns per style, layered by energy), `MusicPlayer.kt` (mixing and low-latency output). The tune is not part of the backing: each tile plays its own notes. Everything except `MusicPlayer.kt` runs on a plain JVM, so songs can be rendered to WAV off the device. A new song is just another entry in `Songs`; only use melodies that are in the public domain.
 
-**Persistence** (`core/Prefs.kt`): a single SharedPreferences file `juxbox`, holding settings, remembered player names, the last player count per game, recently played games and free-form keys for highscores and per-game options (convention: `best_<game>`, `<gameId>_<option>`).
+**Persistence** (`core/Prefs.kt`): a single SharedPreferences file `juxbox`, holding settings, remembered player names, the last player count per game, recently played games and free-form keys for highscores and per-game options (convention: `best_<game>`, `<gameId>_<option>`). An option the user picks is saved when it is tapped, not when the game starts: use `prefs.intChoice`, `flagChoice` or `textChoice` as its state.
 
 **Device features:** some party and arcade games use the gravity/accelerometer sensor (tilt answers, shake to nudge the pinball), and Werwolf uses Android `TextToSpeech` to narrate.
 

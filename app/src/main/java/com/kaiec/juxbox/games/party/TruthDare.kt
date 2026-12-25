@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
@@ -28,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -57,7 +57,7 @@ private val DareColor = Jux.Coral
 fun TruthDareGame(ctx: GameContext) {
     var phase by remember { mutableStateOf(TdPhase.SETUP) }
     var names by remember { mutableStateOf(listOf<String>()) }
-    var teens by remember { mutableStateOf(ctx.prefs.getInt("td_level", 0) == 1) }
+    var teens by remember { ctx.prefs.flagChoice("td_level", false) }
     var player by remember { mutableIntStateOf(0) }
     var isTruth by remember { mutableStateOf(true) }
     var text by remember { mutableStateOf("") }
@@ -85,7 +85,6 @@ fun TruthDareGame(ctx: GameContext) {
                 onStart = {
                     names = it
                     if (player >= it.size) player = 0
-                    ctx.prefs.putInt("td_level", if (teens) 1 else 0)
                     ctx.sfx.play(Sound.GO)
                     phase = TdPhase.CHOOSE
                 },
@@ -108,7 +107,7 @@ fun TruthDareGame(ctx: GameContext) {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Gap(16.dp)
-                    BigLabel(names[player], Modifier.scale(pop.value), PlayerColors[player], 48)
+                    BigLabel(names[player], Modifier.zoom(pop.value), PlayerColors[player], 48)
                     Text(tr(R.string.td_choose), color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
                     Gap(20.dp)
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

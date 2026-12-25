@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.zoom
 import com.kaiec.juxbox.R
 import com.kaiec.juxbox.core.tr
 import android.os.SystemClock
@@ -28,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
@@ -151,7 +151,7 @@ fun BombGame(ctx: GameContext) {
                 BombState.RUNNING -> {
                     Gap(12.dp)
                     Box(
-                        Modifier.fillMaxWidth().scale(catPop.value).clip(RoundedCornerShape(28.dp))
+                        Modifier.fillMaxWidth().zoom(catPop.value).clip(RoundedCornerShape(28.dp))
                             .background(Jux.Surface).padding(horizontal = 18.dp, vertical = 22.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -160,7 +160,7 @@ fun BombGame(ctx: GameContext) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         Text(
                             "💣", fontSize = 150.sp,
-                            modifier = Modifier.scale(pulse.value).rotate((pulse.value - 1f) * 40f),
+                            modifier = Modifier.zoom(pulse.value).rotate((pulse.value - 1f) * 40f),
                         )
                     }
                     Text(
@@ -182,7 +182,7 @@ fun BombGame(ctx: GameContext) {
 
                 BombState.BOOM -> {
                     Gap(20.dp)
-                    Text("💥", fontSize = 140.sp, modifier = Modifier.scale(1f + flash.value * 0.4f))
+                    Text("💥", fontSize = 140.sp, modifier = Modifier.zoom(1f + flash.value * 0.4f))
                     BigLabel(tr(R.string.boom), color = BoomRed.takeIf { flash.value < 0.3f } ?: Color.White, size = 72)
                     Gap(8.dp)
                     BigLabel(tr(R.string.bomb_who), color = Jux.Sun, size = 30)

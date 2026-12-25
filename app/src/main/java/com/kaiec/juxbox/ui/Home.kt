@@ -231,14 +231,13 @@ private fun StartSheet(g: GameInfo, prefs: Prefs, onDismiss: () -> Unit, onStart
                 Gap(8.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (i in range) {
-                        Pill(if (i == 1 && g.soloLabel != null) g.soloLabel else "$i", n == i, { n = i }, color = g.color)
+                        Pill(if (i == 1 && g.soloLabel != null) g.soloLabel else "$i", n == i, { n = i; prefs.setLastPlayers(g.id, i) }, color = g.color)
                     }
                 }
             }
             Gap(22.dp)
             ChunkyButton(
                 tr(R.string.play), {
-                    if (range != null) prefs.setLastPlayers(g.id, n)
                     prefs.markPlayed(g.id)
                     onStart(n)
                 },

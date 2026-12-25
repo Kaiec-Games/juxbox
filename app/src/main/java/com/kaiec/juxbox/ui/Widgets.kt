@@ -35,19 +35,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+
+/**
+ * Scales without ever adding or removing a layer. The stock `scale(1f)` is no modifier at all, so an
+ * animation that comes to rest at 1 drops its layer; a tapped pill could then vanish from the screen.
+ */
+fun Modifier.zoom(factor: Float): Modifier = graphicsLayer { scaleX = factor; scaleY = factor }
+
+/** Same for transparency: the layer stays, also at 1. */
+fun Modifier.fade(opacity: Float): Modifier = graphicsLayer { alpha = opacity }
 
 /** Squishy press feedback – everything tappable bounces a little. */
 @Composable
@@ -56,7 +64,7 @@ fun Modifier.bouncyClick(enabled: Boolean = true, onClick: () -> Unit): Modifier
     val pressed by source.collectIsPressedAsState()
     val s by animateFloatAsState(if (pressed) 0.93f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "bounce")
     return this
-        .scale(s)
+        .zoom(s)
         .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick)
 }
 
@@ -82,7 +90,7 @@ fun ChunkyButton(
     val push by animateFloatAsState(if (pressed && enabled) 1f else 0f, spring(stiffness = 900f), label = "push")
     Box(
         modifier
-            .alpha(if (enabled) 1f else 0.4f)
+            .fade(if (enabled) 1f else 0.4f)
             .height(height + depth)
             .clickable(interactionSource = source, indication = null, enabled = enabled, onClick = onClick),
     ) {
