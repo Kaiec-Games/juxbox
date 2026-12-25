@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.kaiec.juxbox.ui.Jux
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sign
@@ -21,7 +22,12 @@ internal const val BALL_R = 2.6f
 private const val MAX_SPEED = 330f
 private const val FLIP_UP_SPEED = 24f    // rad/s
 private const val FLIP_DOWN_SPEED = 14f  // rad/s
-private const val SUB_STEPS = 10
+/** Sub-steps per second, so that the ball behaves the same on 60 Hz and 120 Hz screens. */
+private const val STEPS_PER_SECOND = 600f
+/** Friction as a share of the force that presses the ball onto the surface. */
+private const val FRICTION = 0.05f
+/** Below this impact speed the bounce fades out, so that a rolling ball stays on the surface. */
+private const val SOFT_IMPACT = 25f
 
 internal class PinSeg(
     val ax: Float, val ay: Float, val bx: Float, val by: Float,
@@ -97,8 +103,9 @@ internal class PinTable(
     /** Advances the simulation by [dt] seconds and returns what happened (for score, sound and effects). */
     fun step(dt: Float): List<PinEvent> {
         val events = ArrayList<PinEvent>()
-        val hs = dt / SUB_STEPS
-        repeat(SUB_STEPS) {
+        val steps = ceil(dt * STEPS_PER_SECOND).toInt().coerceAtLeast(1)
+        val hs = dt / steps
+        repeat(steps) {
             for (f in flippers) {
                 val before = f.angle
                 f.step(hs)
@@ -121,6 +128,8 @@ internal class PinTable(
             if (sp > MAX_SPEED) { b.vx *= MAX_SPEED / sp; b.vy *= MAX_SPEED / sp }
             if (minSpeed > 0f) {
                 if (sp < minSpeed && sp > 0.01f) { b.vx *= minSpeed / sp; b.vy *= minSpeed / sp }
+                // a tiny drift, or the ball can fall into a loop that never reaches a flipper
+                b.vx += Random.nextFloat() * 4f - 2f
                 // no endless sideways ping-pong in the duel
                 if (abs(b.vy) < 45f) b.vy = 45f * (if (b.vy == 0f) 1f else sign(b.vy))
             }
@@ -209,12 +218,15 @@ internal class PinTable(
         val rvx = b.vx - svx; val rvy = b.vy - svy
         val vn = rvx * nx + rvy * ny
         if (vn < 0f) {
-            b.vx -= (1f + bounce) * vn * nx
-            b.vy -= (1f + bounce) * vn * ny
-            // a touch of rolling friction along the surface
+            val push = -(1f + bounce * (-vn / SOFT_IMPACT).coerceAtMost(1f)) * vn
+            b.vx += push * nx
+            b.vy += push * ny
+            // Friction depends on how hard the ball is pressed on. A fixed share per contact would
+            // brake a rolling ball hundreds of times a second, as if the slope were sticky.
             val tx = -ny; val ty = nx
             val vt = (b.vx - svx) * tx + (b.vy - svy) * ty
-            b.vx -= vt * 0.02f * tx; b.vy -= vt * 0.02f * ty
+            val brake = (FRICTION * push).coerceAtMost(abs(vt)) * sign(vt)
+            b.vx -= brake * tx; b.vy -= brake * ty
             return -vn
         }
         return 0f
@@ -263,12 +275,13 @@ private fun arc(cx: Float, cy: Float, rx: Float, ry: Float, from: Double, to: Do
 
 /** Classic table: launch lane on the right, JUXBOX targets at the top, three bumpers, two slingshots. */
 internal fun classicTable(): PinTable {
+    // The funnels touch the flippers' round ends as tangents: any step there would catch the ball.
     val walls = ArrayList<PinSeg>()
     walls += arc(50f, 27f, 48f, 24f, PI, 0.0, 18, 0.4f)           // rounded top
-    walls += PinSeg(2f, 27f, 2f, 121f)                                   // left wall
-    walls += PinSeg(2f, 121f, 26f, 146f, 0.3f)                           // left funnel to the flipper
-    walls += PinSeg(90f, 52f, 90f, 121f)                                 // right playfield wall
-    walls += PinSeg(90f, 121f, 64f, 146f, 0.3f)                          // right funnel
+    walls += PinSeg(2f, 27f, 2f, 118.2f)                                 // left wall
+    walls += PinSeg(2f, 118.2f, 29.37f, 146.68f, 0.3f)                     // left funnel to the flipper
+    walls += PinSeg(90f, 52f, 90f, 118.4f)                               // right playfield wall
+    walls += PinSeg(90f, 118.4f, 60.68f, 146.63f, 0.3f)                    // right funnel
     walls += PinSeg(90f, 52f, 90f, 166f)                                 // lane inner wall
     walls += PinSeg(98f, 27f, 98f, 166f)                                 // lane outer wall
     walls += PinSeg(90f, 165f, 98f, 165f, 0.15f)                         // plunger
@@ -296,12 +309,12 @@ internal fun duelTable(): PinTable {
     val walls = ArrayList<PinSeg>()
     walls += PinSeg(2f, 22f, 2f, 158f)
     walls += PinSeg(98f, 22f, 98f, 158f)
-    // bottom funnels
-    walls += PinSeg(2f, 138f, 28f, 158f, 0.3f)
-    walls += PinSeg(98f, 138f, 72f, 158f, 0.3f)
+    // bottom funnels, flush with the flippers (see classicTable)
+    walls += PinSeg(2f, 136.1f, 31.16f, 158.49f, 0.3f)
+    walls += PinSeg(98f, 136.1f, 68.84f, 158.49f, 0.3f)
     // top funnels (mirrored)
-    walls += PinSeg(2f, H - 138f, 28f, H - 158f, 0.3f)
-    walls += PinSeg(98f, H - 138f, 72f, H - 158f, 0.3f)
+    walls += PinSeg(2f, H - 136.1f, 31.16f, H - 158.49f, 0.3f)
+    walls += PinSeg(98f, H - 136.1f, 68.84f, H - 158.49f, 0.3f)
     // side slingshots in the middle
     walls += PinSeg(2f, 78f, 12f, 90f, 0.5f, kick = 70f, glow = true)
     walls += PinSeg(12f, 90f, 2f, 102f, 0.5f, kick = 70f, glow = true)

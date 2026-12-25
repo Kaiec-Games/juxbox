@@ -252,7 +252,7 @@ private fun update(st: PinballState, dt: Float, ctx: GameContext) {
                 st.charging = true
                 st.charge = (st.charge + dt).coerceAtMost(1f)
             } else if (st.charging) {
-                onPlunger.vy = -(205f + 115f * st.charge)
+                onPlunger.vy = -(230f + 90f * st.charge) // even a short tap clears the lane
                 onPlunger.vx = 0f
                 st.charging = false
                 st.charge = 0f
