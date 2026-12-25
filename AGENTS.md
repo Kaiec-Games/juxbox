@@ -28,7 +28,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
 
 There are no unit or instrumented tests. To verify a change, install it on the emulator and look at it, e.g. `adb exec-out screencap -p > shot.png`.
 
-Release signing: if `JUXBOX_UPLOAD_*` properties are set in `~/.gradle/gradle.properties`, release builds use the Play upload key; otherwise they fall back to the debug key. Bump `versionCode` in `app/build.gradle.kts` for every Play upload. `dist/` (release APKs) is gitignored.
+Release signing: if `JUXBOX_UPLOAD_*` properties are set in `~/.gradle/gradle.properties`, release builds use the Play upload key; otherwise they fall back to the debug key. `-PsideBySide` appends `.test` to the package ID and names the app "JuxBox Test", so a build fits beside the one from the store. Bump `versionCode` in `app/build.gradle.kts` for every Play upload. `dist/` (release APKs) is gitignored.
 
 ## Languages
 

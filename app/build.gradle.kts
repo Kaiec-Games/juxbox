@@ -14,6 +14,10 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "0.1.1"
+        // -PsideBySide: test build that can be installed next to the Play version
+        val sideBySide = project.hasProperty("sideBySide")
+        if (sideBySide) applicationIdSuffix = ".test"
+        manifestPlaceholders["appLabel"] = if (sideBySide) "JuxBox Test" else "@string/app_name"
     }
 
     // Upload key credentials live outside the repo in ~/.gradle/gradle.properties:
