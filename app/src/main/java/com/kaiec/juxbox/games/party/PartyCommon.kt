@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -164,7 +166,7 @@ internal fun PartyWinnerScreen(
     sfx: Sfx,
     onAgain: () -> Unit,
     onExit: () -> Unit,
-    againLabel: String = "Nochmal",
+    againLabel: String = tr(R.string.again),
 ) {
     val best = scores.maxOrNull() ?: 0
     val winners = names.indices.filter { scores.getOrElse(it) { 0 } == best }
@@ -183,13 +185,13 @@ internal fun PartyWinnerScreen(
             Gap(8.dp)
             Text(if (best > 0) "🏆" else "🤷", fontSize = 64.sp, modifier = Modifier.scale(pop.value))
             when {
-                best == 0 -> BigLabel("Keiner hat gepunktet!", color = Jux.Sun, size = 34)
+                best == 0 -> BigLabel(tr(R.string.nobody_scored), color = Jux.Sun, size = 34)
                 winners.size == 1 -> {
                     BigLabel(names[winners[0]], Modifier.scale(pop.value), PlayerColors[winners[0]], 46)
-                    BigLabel("gewinnt!", color = Jux.Sun, size = 30)
+                    BigLabel(tr(R.string.wins), color = Jux.Sun, size = 30)
                 }
                 else -> {
-                    BigLabel("Unentschieden!", Modifier.scale(pop.value), Jux.Sun, 40)
+                    BigLabel(tr(R.string.draw), Modifier.scale(pop.value), Jux.Sun, 40)
                     Text(
                         winners.joinToString(" & ") { names[it] }, color = Jux.Muted,
                         style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
@@ -201,7 +203,7 @@ internal fun PartyWinnerScreen(
             Gap(10.dp)
             ChunkyButton(againLabel, onAgain, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🔁")
             Gap(6.dp)
-            ChunkyButton("Beenden", onExit, Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏠")
+            ChunkyButton(tr(R.string.quit), onExit, Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏠")
             Gap(12.dp)
         }
     }

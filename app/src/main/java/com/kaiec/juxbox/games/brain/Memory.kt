@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -137,7 +139,7 @@ private fun MemoryRound(ctx: GameContext, restart: () -> Unit) {
                 scores[current]++
                 faceUp.clear()
                 if (owner.all { it >= 0 }) finish()
-                else say(if (solo) "Pärchen! ${faces[a]}" else "Pärchen! ${PlayerColors.name(current)} nochmal 🎉")
+                else say(if (solo) tr(R.string.pair_x, faces[a]) else tr(R.string.pair_again, PlayerColors.name(current)))
             } else {
                 delay(1100)
                 ctx.sfx.play(Sound.FLIP, 0.7f, rate = 0.75f)
@@ -152,7 +154,7 @@ private fun MemoryRound(ctx: GameContext, restart: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        GameScreen("Pärchenjagd", ctx.onExit) {
+        GameScreen(tr(R.string.g_memory), ctx.onExit) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -160,9 +162,9 @@ private fun MemoryRound(ctx: GameContext, restart: () -> Unit) {
             ) {
                 if (solo) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        StatBlock("🔄 Züge", "$moves")
-                        StatBlock("⏱️ Zeit", formatTime(seconds))
-                        StatBlock("🏆 Rekord", if (bestMoves == 0) "–" else "$bestMoves")
+                        StatBlock(tr(R.string.stat_moves), "$moves")
+                        StatBlock(tr(R.string.stat_time), formatTime(seconds))
+                        StatBlock(tr(R.string.stat_record), if (bestMoves == 0) "–" else "$bestMoves")
                     }
                 } else {
                     Row(
@@ -184,14 +186,14 @@ private fun MemoryRound(ctx: GameContext, restart: () -> Unit) {
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            flash ?: "${PlayerColors.name(current)} ist dran 👆",
+                            flash ?: tr(R.string.x_turn_up, PlayerColors.name(current)),
                             color = c, fontFamily = Display, fontSize = 22.sp, maxLines = 1,
                         )
                     }
                 }
                 if (solo) {
                     Text(
-                        flash ?: "Finde alle $PAIRS Pärchen! 🔍",
+                        flash ?: tr(R.string.find_all_pairs, PAIRS),
                         color = if (flash != null) Jux.Mint else Jux.Muted, fontFamily = Display, fontSize = 22.sp,
                         textAlign = TextAlign.Center, maxLines = 1,
                     )
@@ -229,12 +231,12 @@ private fun MemoryRound(ctx: GameContext, restart: () -> Unit) {
         if (showResult) {
             if (solo) {
                 ResultOverlay(
-                    title = if (newRecord) "Neuer Rekord! 🏆" else "Geschafft! 🎉",
+                    title = if (newRecord) tr(R.string.new_record_cup) else tr(R.string.done_party),
                     color = if (newRecord) Jux.Sun else Jux.Mint,
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "$moves Züge · ${formatTime(seconds)}\nRekord: $bestMoves Züge · ${formatTime(bestTime)}",
+                    subtitle = tr(R.string.moves_result, moves, formatTime(seconds), bestMoves, formatTime(bestTime)),
                 )
             } else {
                 val max = scores.max()
@@ -245,7 +247,7 @@ private fun MemoryRound(ctx: GameContext, restart: () -> Unit) {
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "Gefundene Pärchen",
+                    subtitle = tr(R.string.pairs_found),
                     scores = scoreEntries(scores),
                 )
             }

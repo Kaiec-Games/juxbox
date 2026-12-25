@@ -1,7 +1,9 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.core.byLang
+
 /** Categories for "Bombe" – one per line. */
-internal val BombCategories: List<String> = lineList(
+internal val BombCategoriesDe: List<String> = lineList(
     """
     Nenne ein Tier, das im Wasser lebt
     Nenne eine Obstsorte
@@ -109,3 +111,5 @@ internal val BombCategories: List<String> = lineList(
     Nenne ein Tier, das schwimmen kann
     """
 )
+
+internal val BombCategories get() = byLang(BombCategoriesDe, BombCategoriesEn)

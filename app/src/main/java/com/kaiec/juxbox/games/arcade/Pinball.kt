@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import com.kaiec.juxbox.ui.bottomBarPadding
 import android.content.Context
@@ -162,7 +164,7 @@ fun PinballGame(ctx: GameContext) {
                 if (a > 11f && st.phase == PPhase.PLAY && st.nudgeCooldown <= 0f) {
                     st.nudgeCooldown = 1.2f
                     for (b in st.table.balls) if (!b.inLane) { b.vx += Random.nextFloat() * 50f - 25f; b.vy -= 55f }
-                    st.table.balls.firstOrNull()?.let { st.popup(it.x, it.y - 6f, "Rempler!", Jux.Sky) }
+                    st.table.balls.firstOrNull()?.let { st.popup(it.x, it.y - 6f, tr(R.string.nudge), Jux.Sky) }
                     ctx.sfx.buzz(40)
                 }
             }
@@ -195,7 +197,7 @@ fun PinballGame(ctx: GameContext) {
             }
             if (st.mode == PMode.CLASSIC) {
                 Text(
-                    "◀ linker Flipper   ·   rechter Flipper ▶",
+                    tr(R.string.pin_hint),
                     color = Jux.Faint, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                 )
@@ -207,7 +209,7 @@ fun PinballGame(ctx: GameContext) {
             RoundButton(
                 Icons.AutoMirrored.Rounded.ArrowBack, ctx.onExit,
                 Modifier.align(Alignment.BottomStart).bottomBarPadding().padding(10.dp),
-                color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = "Zurück",
+                color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = tr(R.string.back),
             )
         }
 
@@ -293,7 +295,7 @@ private fun handleEvent(st: PinballState, e: PinEvent, ctx: GameContext) {
         PinEv.TARGET -> { score(250, Jux.Sun); ctx.sfx.play(Sound.GOOD, 0.7f) }
         PinEv.ALL_TARGETS -> {
             score(5000, Jux.Pink)
-            st.popup(50f, 50f, "JUXBOX! Multiball!", Jux.Pink)
+            st.popup(50f, 50f, tr(R.string.pin_multiball), Jux.Pink)
             ctx.sfx.play(Sound.WIN); ctx.sfx.buzz(200)
             // two extra balls drop in from the top, and a short ball save
             st.table.balls += PinBall(30f, 18f, 50f, 20f)
@@ -314,7 +316,7 @@ private fun classicDrain(st: PinballState, ctx: GameContext) {
         // ball save: straight back onto the plunger
         st.saveUntil = -1f // only once per ball
         t.balls += PinBall(t.plungerX!!, t.plungerY!!).apply { inLane = true }
-        st.popup(50f, 120f, "Kugel gerettet! 🛟", Jux.Mint)
+        st.popup(50f, 120f, tr(R.string.pin_saved), Jux.Mint)
         ctx.sfx.play(Sound.GOOD)
         return
     }
@@ -334,7 +336,7 @@ private fun duelDrain(st: PinballState, bottom: Boolean, ctx: GameContext) {
     val loser = if (bottom) 0 else 1
     st.lives[loser]--
     ctx.sfx.play(Sound.BAD); ctx.sfx.buzz(250)
-    st.popup(50f, if (bottom) 150f else 30f, "Autsch! 💥", PlayerColors[loser])
+    st.popup(50f, if (bottom) 150f else 30f, tr(R.string.pin_ouch), PlayerColors[loser])
     if (st.lives[loser] <= 0) {
         st.duelWinner = 1 - loser
         st.phase = PPhase.OVER
@@ -469,11 +471,11 @@ private fun ClassicHud(st: PinballState, ctx: GameContext) {
         Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, ctx.onExit, size = 42.dp, contentDescription = "Zurück")
+        RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, ctx.onExit, size = 42.dp, contentDescription = tr(R.string.back))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                if (st.players == 1) "Punkte" else PlayerColors.name(p),
+                if (st.players == 1) tr(R.string.points) else PlayerColors.name(p),
                 color = if (st.players == 1) Jux.Muted else c, style = MaterialTheme.typography.labelLarge,
             )
             Text("${st.scores[p]}", style = MaterialTheme.typography.headlineMedium.copy(fontSize = 30.sp), color = Color.White)
@@ -525,17 +527,17 @@ private fun ReadyCard(st: PinballState, onGo: () -> Unit) {
         ) {
             Text("🕹️", fontSize = 56.sp)
             if (st.players > 1) {
-                Text("Gib das Handy an", color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
+                Text(tr(R.string.pass_phone_to), color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
                 BigLabel(PlayerColors.name(p), color = c, size = 44)
             }
-            BigLabel("Kugel ${st.ballNo[p]} von $BALLS_PER_PLAYER", color = Jux.Sun, size = 28)
+            BigLabel(tr(R.string.pin_ball_of, st.ballNo[p], BALLS_PER_PLAYER), color = Jux.Sun, size = 28)
             Gap(10.dp)
             Text(
-                "Gedrückt halten und loslassen = Kugel abschießen\nLinks / rechts tippen = Flipper\nHandy schütteln = Rempler",
+                tr(R.string.pin_controls),
                 color = Color.White.copy(alpha = 0.85f), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyMedium,
             )
             Gap(18.dp)
-            ChunkyButton("Los!", onGo, Modifier.fillMaxWidth(), color = if (st.players > 1) c else Jux.Mint, emoji = "🚀")
+            ChunkyButton(tr(R.string.go), onGo, Modifier.fillMaxWidth(), color = if (st.players > 1) c else Jux.Mint, emoji = "🚀")
         }
     }
 }
@@ -546,13 +548,13 @@ private fun ModeSelect(onPick: (PMode) -> Unit, onExit: () -> Unit) {
         Modifier.fillMaxSize().background(Jux.Bg).topBarPadding().bottomBarPadding().padding(20.dp),
         verticalArrangement = Arrangement.Center,
     ) {
-        BigLabel("Wie wollt ihr spielen?", Modifier.fillMaxWidth(), Jux.Sun, 32)
+        BigLabel(tr(R.string.pin_how_play), Modifier.fillMaxWidth(), Jux.Sun, 32)
         Gap(20.dp)
-        ModeCard("🕹️", "Klassisch", "Abwechselnd spielen – jeder hat 3 Kugeln. Wer macht die meisten Punkte?", Jux.Sky) { onPick(PMode.CLASSIC) }
+        ModeCard("🕹️", tr(R.string.pin_classic), tr(R.string.pin_classic_text), Jux.Sky) { onPick(PMode.CLASSIC) }
         Gap(14.dp)
-        ModeCard("⚔️", "Flipper-Duell", "Gegenübersitzen! Beide Enden haben Flipper. Wer die Kugel 3-mal durchlässt, verliert.", Jux.Coral) { onPick(PMode.DUEL) }
+        ModeCard("⚔️", tr(R.string.pin_duel), tr(R.string.pin_duel_text), Jux.Coral) { onPick(PMode.DUEL) }
         Gap(24.dp)
-        ChunkyButton("Zurück", onExit, Modifier.fillMaxWidth(), color = Jux.Surface3)
+        ChunkyButton(tr(R.string.back), onExit, Modifier.fillMaxWidth(), color = Jux.Surface3)
     }
 }
 
@@ -577,7 +579,7 @@ private fun GameOver(st: PinballState, ctx: GameContext) {
     if (st.mode == PMode.DUEL) {
         val w = st.duelWinner.coerceAtLeast(0)
         ResultOverlay(
-            "${PlayerColors.name(w)} gewinnt!", PlayerColors[w],
+            tr(R.string.x_wins, PlayerColors.name(w)), PlayerColors[w],
             onAgain = st::resetAll, onExit = ctx.onExit, sfx = ctx.sfx, mirrored = true,
         )
         return
@@ -587,14 +589,14 @@ private fun GameOver(st: PinballState, ctx: GameContext) {
         val best = remember { ctx.prefs.getInt("best_pinball", 0) }
         remember { if (score > best) ctx.prefs.putInt("best_pinball", score); 0 }
         ResultOverlay(
-            "$score Punkte!", Jux.Sun, onAgain = st::resetAll, onExit = ctx.onExit, sfx = ctx.sfx,
-            subtitle = if (score > best) "Neuer Rekord! 🎉" else "Rekord: $best",
+            tr(R.string.score_big, score), Jux.Sun, onAgain = st::resetAll, onExit = ctx.onExit, sfx = ctx.sfx,
+            subtitle = if (score > best) tr(R.string.new_record) else tr(R.string.record_x, best),
         )
     } else {
         val top = st.scores.max()
         val winners = st.scores.indices.filter { st.scores[it] == top }
         ResultOverlay(
-            if (winners.size > 1) "Unentschieden!" else "${PlayerColors.name(winners[0])} gewinnt!",
+            if (winners.size > 1) tr(R.string.draw) else tr(R.string.x_wins, PlayerColors.name(winners[0])),
             if (winners.size > 1) Color.White else PlayerColors[winners[0]],
             onAgain = st::resetAll, onExit = ctx.onExit, sfx = ctx.sfx,
             scores = st.scores.mapIndexed { i, s -> PlayerColors[i] to "$s" },

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -83,7 +85,7 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
     var pos by remember { mutableIntStateOf(0) }
     var lit by remember { mutableIntStateOf(-1) }
     var litId by remember { mutableIntStateOf(0) }
-    var info by remember { mutableStateOf(if (solo) "" else "${PlayerColors.name(0)} fängt an! 🎬") }
+    var info by remember { mutableStateOf(if (solo) "" else tr(R.string.x_starts, PlayerColors.name(0))) }
     var praise by remember { mutableStateOf<String?>(null) }
     var winner by remember { mutableIntStateOf(-1) }
     val best = remember { ctx.prefs.getInt("best_sequence", 0) }
@@ -137,13 +139,13 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
             scope.launch {
                 delay(260)
                 ctx.sfx.play(Sound.GOOD)
-                praise = listOf("Super! 🎉", "Klasse! ⭐", "Stark! 💪", "Genau! ✅", "Wow! 🤩").random()
+                praise = listOf(tr(R.string.praise_1), tr(R.string.praise_2), tr(R.string.praise_3), tr(R.string.praise_4), tr(R.string.praise_5)).random()
                 seq.add(Random.nextInt(4))
                 if (solo) {
                     phase = SequencePhase.SHOW
                 } else {
                     delay(700)
-                    info = "✅ ${PlayerColors.name(current)} hat's geschafft!"
+                    info = tr(R.string.x_made_it, PlayerColors.name(current))
                     current = nextAlive(current)
                     phase = SequencePhase.HANDOFF
                 }
@@ -168,7 +170,7 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
                         winner = left.firstOrNull() ?: current
                         phase = SequencePhase.OVER
                     } else {
-                        info = "💥 ${PlayerColors.name(current)} ist raus!"
+                        info = tr(R.string.x_is_out, PlayerColors.name(current))
                         current = nextAlive(current)
                         phase = SequencePhase.HANDOFF
                     }
@@ -180,7 +182,7 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
     val accent = if (solo) Jux.Pink else PlayerColors[current]
 
     Box(Modifier.fillMaxSize()) {
-        GameScreen("Farbfolge", ctx.onExit) {
+        GameScreen(tr(R.string.g_sequence), ctx.onExit) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -188,8 +190,8 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
             ) {
                 if (solo) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        StatBlock("🎵 Länge", "${seq.size}")
-                        StatBlock("🏆 Rekord", "${maxOf(best, if (newRecord) seq.size - 1 else 0)}")
+                        StatBlock(tr(R.string.stat_length), "${seq.size}")
+                        StatBlock(tr(R.string.stat_record), "${maxOf(best, if (newRecord) seq.size - 1 else 0)}")
                     }
                 } else {
                     Row(
@@ -220,10 +222,10 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
                 }
 
                 val status = when (phase) {
-                    SequencePhase.READY -> "Merk dir die Farben! 🧠"
-                    SequencePhase.SHOW -> praise ?: "👀 Gut aufpassen …"
-                    SequencePhase.INPUT -> if (solo) "Jetzt du! 👆" else "${PlayerColors.name(current)}, jetzt du! 👆"
-                    SequencePhase.WAIT -> praise ?: "Hoppla! 😬"
+                    SequencePhase.READY -> tr(R.string.remember_colors)
+                    SequencePhase.SHOW -> praise ?: tr(R.string.watch_closely)
+                    SequencePhase.INPUT -> if (solo) tr(R.string.now_you) else tr(R.string.x_now_you, PlayerColors.name(current))
+                    SequencePhase.WAIT -> praise ?: tr(R.string.oops)
                     else -> ""
                 }
                 Text(
@@ -274,7 +276,7 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
                 }
                 if (phase == SequencePhase.READY) {
                     ChunkyButton(
-                        "Los geht's!", { ctx.sfx.play(Sound.GO); phase = SequencePhase.SHOW },
+                        tr(R.string.lets_go_big), { ctx.sfx.play(Sound.GO); phase = SequencePhase.SHOW },
                         Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "▶️",
                     )
                 } else {
@@ -286,13 +288,13 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
             if (solo) {
                 val score = seq.size - 1
                 ResultOverlay(
-                    title = if (newRecord) "Neuer Rekord! 🏆" else "Oh nein! 😵",
+                    title = if (newRecord) tr(R.string.new_record_cup) else tr(R.string.oh_no),
                     color = if (newRecord) Jux.Sun else Jux.Coral,
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "Du hast dir $score ${if (score == 1) "Farbe" else "Farben"} gemerkt." +
-                        if (!newRecord) "\nRekord: $best" else "",
+                    subtitle = (if (score == 1) tr(R.string.seq_one) else tr(R.string.seq_many, score)) +
+                        if (!newRecord) tr(R.string.nl_record, best) else "",
                     confetti = newRecord,
                 )
             } else {
@@ -302,7 +304,7 @@ private fun SequenceRound(ctx: GameContext, restart: () -> Unit) {
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "Die Folge war ${seq.size} Farben lang! 🎵",
+                    subtitle = tr(R.string.seq_was, seq.size),
                 )
             }
         }
@@ -355,15 +357,15 @@ private fun HandoffCard(player: Int, info: String, length: Int, modifier: Modifi
         }
         Text("📱", fontSize = 64.sp)
         Text(
-            "Gib das Handy an\n${PlayerColors.name(player)}!", color = c, fontFamily = Display,
+            tr(R.string.pass_phone_x, PlayerColors.name(player)), color = c, fontFamily = Display,
             fontSize = 36.sp, lineHeight = 40.sp, textAlign = TextAlign.Center,
         )
         Text(
-            "Die Folge hat jetzt $length ${if (length == 1) "Farbe" else "Farben"} 🎵",
+            if (length == 1) tr(R.string.seq_now_one) else tr(R.string.seq_now_many, length),
             color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
         )
         ChunkyButton(
-            "Ich bin ${PlayerColors.name(player)} – los!", onReady, Modifier.fillMaxWidth(),
+            tr(R.string.i_am_x, PlayerColors.name(player)), onReady, Modifier.fillMaxWidth(),
             color = c, emoji = "👍",
         )
     }

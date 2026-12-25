@@ -1,6 +1,8 @@
 package com.kaiec.juxbox.games.party
 
-internal val TruthKids: List<String> = lineList(
+import com.kaiec.juxbox.core.byLang
+
+internal val TruthKidsDe: List<String> = lineList(
     """
     Was war dein peinlichster Moment in der Schule?
     Welches Tier wärst du am liebsten – und warum?
@@ -67,7 +69,7 @@ internal val TruthKids: List<String> = lineList(
     """
 )
 
-internal val DareKids: List<String> = lineList(
+internal val DareKidsDe: List<String> = lineList(
     """
     Mach 10 Hampelmänner.
     Sprich bis zu deiner nächsten Runde wie ein Roboter.
@@ -134,7 +136,7 @@ internal val DareKids: List<String> = lineList(
     """
 )
 
-internal val TruthTeens: List<String> = lineList(
+internal val TruthTeensDe: List<String> = lineList(
     """
     Bist du gerade in jemanden verknallt? (Kein Name nötig!)
     Was war dein peinlichster Moment vor anderen Leuten?
@@ -201,7 +203,7 @@ internal val TruthTeens: List<String> = lineList(
     """
 )
 
-internal val DareTeens: List<String> = lineList(
+internal val DareTeensDe: List<String> = lineList(
     """
     Begrüße alle wie in einem Video: „Hey Leute, willkommen zurück auf meinem Kanal …“
     Rappe vier Zeilen über dein Frühstück.
@@ -267,3 +269,11 @@ internal val DareTeens: List<String> = lineList(
     Erkläre in 30 Sekunden, warum Ananas auf Pizza gehört – oder eben nicht.
     """
 )
+
+internal val TruthKids get() = byLang(TruthKidsDe, TruthKidsEn)
+
+internal val DareKids get() = byLang(DareKidsDe, DareKidsEn)
+
+internal val TruthTeens get() = byLang(TruthTeensDe, TruthTeensEn)
+
+internal val DareTeens get() = byLang(DareTeensDe, DareTeensEn)

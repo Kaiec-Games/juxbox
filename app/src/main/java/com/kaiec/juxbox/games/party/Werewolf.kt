@@ -1,6 +1,9 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import android.speech.tts.TextToSpeech
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -65,14 +68,18 @@ import com.kaiec.juxbox.ui.PlayerNamesSetup
 import com.kaiec.juxbox.ui.ResultOverlay
 import com.kaiec.juxbox.ui.RoundButton
 import com.kaiec.juxbox.ui.bouncyClick
+import com.kaiec.juxbox.core.appLang
 import java.util.Locale
 
-private enum class Role(val title: String, val emoji: String, val desc: String, val wolf: Boolean = false) {
-    VILLAGER("Dorfbewohner", "🧑‍🌾", "Finde mit den anderen heraus, wer die Werwölfe sind, und schickt sie aus dem Dorf."),
-    WOLF("Werwolf", "🐺", "Jede Nacht sucht ihr Werwölfe euch gemeinsam ein Opfer aus. Am Tag tust du ganz unschuldig!", wolf = true),
-    SEER("Seherin", "🔮", "Jede Nacht darfst du bei einem Spieler nachsehen, ob er ein Werwolf ist."),
-    WITCH("Hexe", "🧙", "Du hast einen Heiltrank und einen Gifttrank – jeden darfst du einmal im Spiel benutzen."),
-    HUNTER("Jäger", "🏹", "Wenn du ausscheidest, darfst du sofort noch jemanden mit aus dem Spiel nehmen."),
+private enum class Role(@StringRes private val titleId: Int, val emoji: String, @StringRes private val descId: Int, val wolf: Boolean = false) {
+    VILLAGER(R.string.role_villager, "🧑‍🌾", R.string.role_villager_desc),
+    WOLF(R.string.g_werewolf, "🐺", R.string.role_wolf_desc, wolf = true),
+    SEER(R.string.role_seer, "🔮", R.string.role_seer_desc),
+    WITCH(R.string.role_witch, "🧙", R.string.role_witch_desc),
+    HUNTER(R.string.role_hunter, "🏹", R.string.role_hunter_desc);
+
+    val title get() = tr(titleId)
+    val desc get() = tr(descId)
 }
 
 private fun defaultWolves(n: Int) = when { n >= 12 -> 3; n >= 8 -> 2; else -> 1 }
@@ -195,7 +202,7 @@ fun WerewolfGame(ctx: GameContext) {
         var engine: TextToSpeech? = null
         engine = TextToSpeech(context.applicationContext) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                engine?.language = Locale.GERMAN
+                engine?.language = Locale.forLanguageTag(appLang)
                 tts[0] = engine
             }
         }
@@ -213,16 +220,16 @@ fun WerewolfGame(ctx: GameContext) {
     }
 
     GameScreen(
-        "Werwolf", ctx.onExit,
+        tr(R.string.g_werewolf), ctx.onExit,
         background = Brush.verticalGradient(listOf(Color(0xFF0D0A26), Color(0xFF1E1650))),
         actions = {
             if (g.step >= Step.HANDOVER && g.step != Step.OVER) {
-                RoundButton(Icons.Rounded.Groups, { showRoles = !showRoles }, color = if (showRoles) Jux.Grape else Jux.Surface2, contentDescription = "Übersicht")
+                RoundButton(Icons.Rounded.Groups, { showRoles = !showRoles }, color = if (showRoles) Jux.Grape else Jux.Surface2, contentDescription = tr(R.string.overview))
                 Spacer(Modifier.width(8.dp))
                 RoundButton(
                     if (speak) Icons.AutoMirrored.Rounded.VolumeUp else Icons.AutoMirrored.Rounded.VolumeOff,
                     { speak = !speak; ctx.prefs.putInt("werewolf_tts", if (speak) 1 else 0); if (!speak) { tts[0]?.stop(); queueNext[0] = false } },
-                    contentDescription = "Vorlesen",
+                    contentDescription = tr(R.string.read_aloud),
                 )
             }
         },
@@ -234,23 +241,23 @@ fun WerewolfGame(ctx: GameContext) {
         AnimatedContent(g.step, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "step") { step ->
             Box(Modifier.fillMaxSize()) {
                 when (step) {
-                    Step.SETUP -> PlayerNamesSetup(ctx.prefs, min = 5, max = 20, onStart = { g.start(it) }, startLabel = "Rollen verteilen") { n ->
+                    Step.SETUP -> PlayerNamesSetup(ctx.prefs, min = 5, max = 20, onStart = { g.start(it) }, startLabel = tr(R.string.deal_roles)) { n ->
                         val maxW = maxOf(1, n / 3)
                         val shownW = (if (g.wolves == 0) defaultWolves(n) else g.wolves).coerceAtMost(maxW)
                         Gap(10.dp)
-                        Text("🐺 Werwölfe", style = MaterialTheme.typography.titleMedium, color = Jux.Coral)
+                        Text(tr(R.string.wolves_e), style = MaterialTheme.typography.titleMedium, color = Jux.Coral)
                         Gap(6.dp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             for (w in 1..4) if (w <= maxW || w == 1) Pill("$w", shownW == w, { g.wolves = w }, color = Jux.Coral)
                         }
                         Gap(8.dp)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Pill("🔮 Seherin", g.useSeer, { g.useSeer = !g.useSeer }, color = Jux.Grape)
-                            Pill("🧙 Hexe", g.useWitch, { g.useWitch = !g.useWitch }, color = Jux.Grape)
-                            Pill("🏹 Jäger", g.useHunter, { g.useHunter = !g.useHunter }, color = Jux.Grape)
+                            Pill(tr(R.string.seer_e), g.useSeer, { g.useSeer = !g.useSeer }, color = Jux.Grape)
+                            Pill(tr(R.string.witch_e), g.useWitch, { g.useWitch = !g.useWitch }, color = Jux.Grape)
+                            Pill(tr(R.string.hunter_e), g.useHunter, { g.useHunter = !g.useHunter }, color = Jux.Grape)
                         }
                         Text(
-                            "Eine Person übernimmt die Spielleitung, spielt nicht mit und hält das Handy. Trag hier nur die Mitspieler ein.",
+                            tr(R.string.wolf_setup_hint),
                             color = Jux.Muted, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp),
                         )
                     }
@@ -266,49 +273,49 @@ fun WerewolfGame(ctx: GameContext) {
 
                     Step.HANDOVER -> Center {
                         Text("🎙️", fontSize = 64.sp)
-                        BigLabel("Alle kennen ihre Rolle!", color = Jux.Sun, size = 34)
+                        BigLabel(tr(R.string.wolf_all_know), color = Jux.Sun, size = 34)
                         Gap(8.dp)
                         Text(
-                            "Gib das Handy jetzt der Spielleitung. Sie liest die Texte vor – oder lässt sie vom Handy vorlesen 🔊.",
+                            tr(R.string.wolf_give_narrator),
                             color = Jux.Muted, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium,
                         )
                         Gap(24.dp)
-                        ChunkyButton("Die erste Nacht beginnt", { g.beginNight() }, Modifier.fillMaxWidth(), color = Jux.Grape, emoji = "🌙")
+                        ChunkyButton(tr(R.string.first_night), { g.beginNight() }, Modifier.fillMaxWidth(), color = Jux.Grape, emoji = "🌙")
                     }
 
                     Step.NIGHT_START -> Script(
-                        "🌙", "Nacht ${g.round}", "Es wird Nacht im Dorf. Alle schließen die Augen und schlafen ein.",
+                        "🌙", tr(R.string.night_x, g.round), tr(R.string.wolf_night_text),
                         ::say,
-                    ) { ChunkyButton("Weiter", { g.nextNightStep(Step.NIGHT_START) }, Modifier.fillMaxWidth(), color = Jux.Grape) }
+                    ) { ChunkyButton(tr(R.string.next), { g.nextNightStep(Step.NIGHT_START) }, Modifier.fillMaxWidth(), color = Jux.Grape) }
 
                     Step.WOLVES -> PickStep(
-                        g, "🐺", "Werwölfe", "Werwölfe, wacht auf! Seht euch an und zeigt leise auf euer Opfer.",
+                        g, "🐺", tr(R.string.wolves), tr(R.string.wolf_wake),
                         ::say, candidates = g.roles.indices.filter { g.isAlive(it) && !g.roles[it].wolf },
-                        confirm = "Opfer bestätigen", allowNone = false,
+                        confirm = tr(R.string.wolf_confirm), allowNone = false,
                     ) { pick ->
                         g.wolfTarget = pick
-                        say("Werwölfe, schließt die Augen.", keep = true)
+                        say(tr(R.string.wolf_sleep), keep = true)
                         g.nextNightStep(Step.WOLVES)
                     }
 
                     Step.SEER -> PickStep(
-                        g, "🔮", "Seherin", "Seherin, wach auf! Zeig auf die Person, deren Rolle du sehen möchtest.",
+                        g, "🔮", tr(R.string.role_seer), tr(R.string.seer_wake),
                         ::say, candidates = g.roles.indices.filter { g.isAlive(it) && g.roles[it] != Role.SEER },
-                        confirm = "Nachsehen", allowNone = false,
+                        confirm = tr(R.string.seer_check), allowNone = false,
                     ) { pick -> g.seerTarget = pick; g.step = Step.SEER_RESULT }
 
                     Step.SEER_RESULT -> {
                         val t = g.seerTarget ?: 0
                         val wolf = g.roles[t].wolf
                         Center {
-                            Text("Zeig der Seherin den Bildschirm", color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
+                            Text(tr(R.string.seer_show), color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
                             Gap(16.dp)
                             BigLabel(g.names[t], color = PlayerColors[t], size = 40)
                             Text(if (wolf) "🐺" else "😇", fontSize = 90.sp)
-                            BigLabel(if (wolf) "ist ein Werwolf!" else "ist kein Werwolf", color = if (wolf) Jux.Coral else Jux.Mint, size = 34)
+                            BigLabel(if (wolf) tr(R.string.is_wolf) else tr(R.string.is_no_wolf), color = if (wolf) Jux.Coral else Jux.Mint, size = 34)
                             Gap(30.dp)
-                            ChunkyButton("Seherin schläft wieder", {
-                                say("Seherin, schließ die Augen.", keep = true)
+                            ChunkyButton(tr(R.string.seer_back_to_sleep), {
+                                say(tr(R.string.seer_sleep), keep = true)
                                 g.nextNightStep(Step.SEER_RESULT)
                             }, Modifier.fillMaxWidth(), color = Jux.Grape)
                         }
@@ -317,44 +324,44 @@ fun WerewolfGame(ctx: GameContext) {
                     Step.WITCH_HEAL -> {
                         val v = g.wolfTarget!!
                         Script(
-                            "🧙", "Hexe", "Hexe, wach auf! Heute Nacht haben die Werwölfe diese Person angegriffen. Willst du deinen Heiltrank benutzen?",
+                            "🧙", tr(R.string.role_witch), tr(R.string.witch_wake),
                             ::say, highlight = g.names[v], highlightColor = PlayerColors[v],
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                ChunkyButton("Heilen", {
+                                ChunkyButton(tr(R.string.heal), {
                                     g.healed = true; g.healUsed = true; ctx.sfx.play(Sound.GOOD)
                                     g.nextNightStep(Step.WITCH_HEAL)
                                 }, Modifier.weight(1f), color = Jux.Mint, emoji = "🧪")
-                                ChunkyButton("Nein", { g.nextNightStep(Step.WITCH_HEAL) }, Modifier.weight(1f), color = Jux.Surface3)
+                                ChunkyButton(tr(R.string.no), { g.nextNightStep(Step.WITCH_HEAL) }, Modifier.weight(1f), color = Jux.Surface3)
                             }
                         }
                     }
 
                     Step.WITCH_POISON -> PickStep(
-                        g, "☠️", "Hexe", "Willst du deinen Gifttrank benutzen? Dann zeig auf eine Person.",
+                        g, "☠️", tr(R.string.role_witch), tr(R.string.witch_poison_q),
                         ::say, candidates = g.roles.indices.filter { g.isAlive(it) && g.roles[it] != Role.WITCH },
-                        confirm = "Vergiften", allowNone = true, noneLabel = "Kein Gift",
+                        confirm = tr(R.string.poison), allowNone = true, noneLabel = tr(R.string.no_poison),
                     ) { pick ->
                         if (pick != null) { g.poisonTarget = pick; g.poisonUsed = true }
-                        say("Hexe, schließ die Augen.", keep = true)
+                        say(tr(R.string.witch_sleep), keep = true)
                         g.nextNightStep(Step.WITCH_POISON)
                     }
 
                     Step.MORNING -> {
                         LaunchedEffect(Unit) { ctx.sfx.play(if (g.deaths.isEmpty()) Sound.GOOD else Sound.BAD) }
-                        val text = if (g.deaths.isEmpty()) "Das Dorf erwacht! Was für ein Glück: Heute Nacht ist niemand gestorben."
-                        else "Das Dorf erwacht! Heute Nacht hat es leider ${g.deaths.joinToString(" und ") { g.names[it] }} erwischt."
-                        Script("☀️", "Morgen", text, ::say) {
+                        val text = if (g.deaths.isEmpty()) tr(R.string.morning_none)
+                        else tr(R.string.morning_deaths, g.deaths.joinToString(" & ") { g.names[it] })
+                        Script("☀️", tr(R.string.morning), text, ::say) {
                             DeathList(g, g.deaths)
                             Gap(14.dp)
-                            ChunkyButton("Weiter zur Abstimmung", { g.afterDeaths(Step.DAY_VOTE) }, Modifier.fillMaxWidth(), color = Jux.Sun)
+                            ChunkyButton(tr(R.string.to_vote), { g.afterDeaths(Step.DAY_VOTE) }, Modifier.fillMaxWidth(), color = Jux.Sun)
                         }
                     }
 
                     Step.HUNTER -> PickStep(
-                        g, "🏹", "Jäger", "Der Jäger ist ausgeschieden! Jäger, wen nimmst du mit?",
+                        g, "🏹", tr(R.string.role_hunter), tr(R.string.hunter_out),
                         ::say, candidates = g.roles.indices.filter { g.isAlive(it) },
-                        confirm = "Schuss!", allowNone = false, showRoles = false,
+                        confirm = tr(R.string.shoot), allowNone = false, showRoles = false,
                     ) { pick ->
                         g.kill(pick!!)
                         g.deaths = listOf(pick)
@@ -363,11 +370,11 @@ fun WerewolfGame(ctx: GameContext) {
                     }
 
                     Step.HUNTER_RESULT -> Script(
-                        "🎯", "Treffer!", "Der Jäger hat ${g.deaths.joinToString { g.names[it] }} mitgenommen.", ::say,
+                        "🎯", tr(R.string.hit), tr(R.string.hunter_took, g.deaths.joinToString { g.names[it] }), ::say,
                     ) {
                         DeathList(g, g.deaths)
                         Gap(14.dp)
-                        ChunkyButton("Weiter", {
+                        ChunkyButton(tr(R.string.next), {
                             if (g.step != Step.HUNTER_RESULT) return@ChunkyButton
                             when {
                                 g.checkWin() -> g.step = Step.OVER
@@ -378,9 +385,9 @@ fun WerewolfGame(ctx: GameContext) {
                     }
 
                     Step.DAY_VOTE -> PickStep(
-                        g, "🗳️", "Tag ${g.round}", "Diskutiert: Wer von euch ist ein Werwolf? Dann stimmt ab. Wer die meisten Stimmen hat, muss das Dorf verlassen.",
+                        g, "🗳️", tr(R.string.day_x, g.round), tr(R.string.day_text),
                         ::say, candidates = g.roles.indices.filter { g.isAlive(it) },
-                        confirm = "Rauswerfen", allowNone = true, noneLabel = "Keiner", showRoles = false,
+                        confirm = tr(R.string.vote_out), allowNone = true, noneLabel = tr(R.string.no_one), showRoles = false,
                     ) { pick ->
                         if (pick != null) g.kill(pick)
                         g.deaths = listOfNotNull(pick)
@@ -388,12 +395,12 @@ fun WerewolfGame(ctx: GameContext) {
                     }
 
                     Step.DAY_RESULT -> {
-                        val text = if (g.deaths.isEmpty()) "Das Dorf konnte sich nicht einigen. Niemand muss gehen."
-                        else "${g.names[g.deaths[0]]} muss das Dorf verlassen."
-                        Script("⚖️", "Urteil", text, ::say) {
+                        val text = if (g.deaths.isEmpty()) tr(R.string.vote_none)
+                        else tr(R.string.vote_leaves, g.names[g.deaths[0]])
+                        Script("⚖️", tr(R.string.verdict), text, ::say) {
                             DeathList(g, g.deaths)
                             Gap(14.dp)
-                            ChunkyButton("Es wird Nacht", {
+                            ChunkyButton(tr(R.string.night_falls), {
                                 if (g.step != Step.DAY_RESULT) return@ChunkyButton // double tap on the fading card
                                 g.round++
                                 g.afterDeaths(Step.NIGHT_START)
@@ -404,14 +411,14 @@ fun WerewolfGame(ctx: GameContext) {
 
                     Step.OVER -> {
                         val wolves = g.winnerWolves == true
-                        LaunchedEffect(Unit) { say(if (wolves) "Die Werwölfe haben gewonnen!" else "Das Dorf hat gewonnen! Alle Werwölfe sind gefunden.") }
+                        LaunchedEffect(Unit) { say(if (wolves) tr(R.string.say_wolves_won) else tr(R.string.say_village_won)) }
                         Box(Modifier.fillMaxSize()) {
                             Overview(g)
                             ResultOverlay(
-                                if (wolves) "Die Werwölfe gewinnen! 🐺" else "Das Dorf gewinnt! 🏡",
+                                if (wolves) tr(R.string.wolves_win) else tr(R.string.village_wins),
                                 if (wolves) Jux.Coral else Jux.Mint,
                                 onAgain = { g.start(g.names) }, onExit = ctx.onExit, sfx = ctx.sfx,
-                                subtitle = "Werwölfe: " + g.roles.indices.filter { g.roles[it].wolf }.joinToString { g.names[it] },
+                                subtitle = tr(R.string.wolves_colon) + g.roles.indices.filter { g.roles[it].wolf }.joinToString { g.names[it] },
                             )
                         }
                     }
@@ -445,7 +452,7 @@ private fun Script(
         BigLabel(title, color = Jux.Sun, size = 34)
         Gap(12.dp)
         Card(Modifier.fillMaxWidth(), color = Jux.Surface) {
-            Text("🎙️ Vorlesen:", color = Jux.Muted, style = MaterialTheme.typography.labelMedium)
+            Text(tr(R.string.read_out), color = Jux.Muted, style = MaterialTheme.typography.labelMedium)
             Gap(4.dp)
             Text(text, style = MaterialTheme.typography.titleLarge.copy(lineHeight = 30.sp))
             if (highlight != null) {
@@ -464,7 +471,7 @@ private fun Script(
 @Composable
 private fun PickStep(
     g: WolfGame, emoji: String, title: String, text: String, say: (String) -> Unit,
-    candidates: List<Int>, confirm: String, allowNone: Boolean, noneLabel: String = "Niemand",
+    candidates: List<Int>, confirm: String, allowNone: Boolean, noneLabel: String = tr(R.string.nobody),
     showRoles: Boolean = true,
     onPick: (Int?) -> Unit,
 ) {
@@ -492,7 +499,7 @@ private fun PickStep(
             }
         }
         if (showRoles) Text(
-            "Die Rollen-Symbole sieht nur die Spielleitung.",
+            tr(R.string.wolf_symbols_hint),
             color = Jux.Faint, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp),
         )
         Gap(14.dp)
@@ -514,7 +521,7 @@ private fun DeathList(g: WolfGame, deaths: List<Int>) {
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(g.names[d], style = MaterialTheme.typography.titleLarge, color = PlayerColors[d])
-                Text("war ${g.roles[d].title} ${g.roles[d].emoji}", color = Jux.Muted, style = MaterialTheme.typography.bodyLarge)
+                Text(tr(R.string.was_role, g.roles[d].title, g.roles[d].emoji), color = Jux.Muted, style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
@@ -553,18 +560,18 @@ private fun RoleReveal(name: String, role: Role, wolfCount: Int, onNext: () -> U
                     Text(role.desc, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
                     if (role.wolf && wolfCount > 1) {
                         Gap(8.dp)
-                        Text("Ihr seid $wolfCount Werwölfe – in der Nacht seht ihr euch.", color = Jux.Muted, textAlign = TextAlign.Center)
+                        Text(tr(R.string.wolf_count_hint, wolfCount), color = Jux.Muted, textAlign = TextAlign.Center)
                     }
                 }
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🃏", fontSize = 80.sp)
-                    Text("Gedrückt halten,\num deine Rolle zu sehen", textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge, color = Jux.Muted)
+                    Text(tr(R.string.hold_for_role), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge, color = Jux.Muted)
                 }
             }
         }
         Gap(20.dp)
-        ChunkyButton("Weiter", onNext, Modifier.fillMaxWidth(), color = Jux.Mint, enabled = seen && !holding)
+        ChunkyButton(tr(R.string.next), onNext, Modifier.fillMaxWidth(), color = Jux.Mint, enabled = seen && !holding)
     }
 }
 
@@ -572,7 +579,7 @@ private fun RoleReveal(name: String, role: Role, wolfCount: Int, onNext: () -> U
 @Composable
 private fun Overview(g: WolfGame) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text("Übersicht für die Spielleitung", style = MaterialTheme.typography.titleLarge)
+        Text(tr(R.string.wolf_overview), style = MaterialTheme.typography.titleLarge)
         Gap(8.dp)
         for (i in g.names.indices) {
             val alive = g.isAlive(i)
@@ -589,7 +596,7 @@ private fun Overview(g: WolfGame) {
         }
         Gap(8.dp)
         Text(
-            "Tränke der Hexe: Heiltrank ${if (g.healUsed) "benutzt" else "übrig"}, Gifttrank ${if (g.poisonUsed) "benutzt" else "übrig"}",
+            tr(R.string.witch_potions) + ":  🧪 " + (if (g.healUsed) tr(R.string.used) else tr(R.string.left)) + "  ☠️ " + (if (g.poisonUsed) tr(R.string.used) else tr(R.string.left)),
             color = Jux.Muted, style = MaterialTheme.typography.bodyMedium,
         )
     }

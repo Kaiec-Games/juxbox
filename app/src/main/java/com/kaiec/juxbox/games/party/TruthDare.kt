@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -76,7 +78,7 @@ fun TruthDareGame(ctx: GameContext) {
         ctx.sfx.buzz(30)
     }
 
-    GameScreen("Wahrheit oder Pflicht", ctx.onExit) {
+    GameScreen(tr(R.string.g_truthdare), ctx.onExit) {
         when (phase) {
             TdPhase.SETUP -> PlayerNamesSetup(
                 ctx.prefs, min = 2, max = 16,
@@ -89,10 +91,10 @@ fun TruthDareGame(ctx: GameContext) {
                 },
                 extra = {
                     Gap(10.dp)
-                    PartyLabel("🎚 Altersstufe")
+                    PartyLabel(tr(R.string.age_group))
                     Gap(4.dp)
                     PartyPillRow(
-                        listOf(false, true), teens, { if (it) "😎 Teens (13+)" else "🧒 Kids (8–12)" },
+                        listOf(false, true), teens, { if (it) tr(R.string.teens_age) else tr(R.string.kids_age) },
                         { teens = it; ctx.sfx.play(Sound.TAP) }, color = Jux.Grape,
                     )
                 },
@@ -107,20 +109,20 @@ fun TruthDareGame(ctx: GameContext) {
                 ) {
                     Gap(16.dp)
                     BigLabel(names[player], Modifier.scale(pop.value), PlayerColors[player], 48)
-                    Text("ist dran! Was nimmst du?", color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
+                    Text(tr(R.string.td_choose), color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
                     Gap(20.dp)
                     Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        TdChoice("Wahrheit", "😇", TruthColor, Modifier.weight(1f)) { draw(true) }
-                        TdChoice("Pflicht", "😈", DareColor, Modifier.weight(1f)) { draw(false) }
+                        TdChoice(tr(R.string.truth), "😇", TruthColor, Modifier.weight(1f)) { draw(true) }
+                        TdChoice(tr(R.string.dare), "😈", DareColor, Modifier.weight(1f)) { draw(false) }
                     }
                     Gap(14.dp)
                     ChunkyButton(
-                        "Zufällig", { draw(Random.nextBoolean()) },
+                        tr(R.string.random), { draw(Random.nextBoolean()) },
                         Modifier.fillMaxWidth(), color = Jux.Grape, emoji = "🎲",
                     )
                     Gap(10.dp)
                     Pill(
-                        "⚙️ Spieler & Altersstufe (" + (if (teens) "Teens" else "Kids") + ")", false,
+                        if (teens) tr(R.string.td_setup_teens) else tr(R.string.td_setup_kids), false,
                         { ctx.sfx.play(Sound.TAP); phase = TdPhase.SETUP },
                     )
                     Gap(16.dp)
@@ -152,7 +154,7 @@ fun TruthDareGame(ctx: GameContext) {
                         verticalArrangement = Arrangement.Center,
                     ) {
                         Text(if (isTruth) "😇" else "😈", fontSize = 64.sp)
-                        BigLabel(if (isTruth) "Wahrheit" else "Pflicht", color = Color.White, size = 38)
+                        BigLabel(if (isTruth) tr(R.string.truth) else tr(R.string.dare), color = Color.White, size = 38)
                         Gap(18.dp)
                         Text(
                             text, color = if (isTruth) Jux.Bg else Color.White, textAlign = TextAlign.Center,
@@ -161,7 +163,7 @@ fun TruthDareGame(ctx: GameContext) {
                     }
                     Gap(14.dp)
                     ChunkyButton(
-                        if (isTruth) "Beantwortet – weiter" else "Geschafft – weiter", {
+                        if (isTruth) tr(R.string.answered_next) else tr(R.string.done_next), {
                             player = (player + 1) % names.size
                             ctx.sfx.play(Sound.GOOD)
                             phase = TdPhase.CHOOSE
@@ -170,7 +172,7 @@ fun TruthDareGame(ctx: GameContext) {
                     )
                     Gap(6.dp)
                     ChunkyButton(
-                        "Andere Karte", { draw(isTruth) },
+                        tr(R.string.other_card), { draw(isTruth) },
                         Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🔄",
                     )
                     Gap(16.dp)

@@ -8,9 +8,9 @@ Juxbox is a collection of offline party, duel and puzzle games played by 1–20 
 
 Ground rules that the code depends on:
 - **Offline only.** The manifest deliberately has no `INTERNET` permission, only `VIBRATE`. Don't add network features, analytics or ads.
-- **German UI only.** All user-facing text is German and hard-coded in Kotlin (there are no `strings.xml` translations). Comments and identifiers are English.
+- **English and German.** No user-facing text is hard-coded in Kotlin, see "Languages" below. Comments and identifiers are English.
 - **Audience is 8–16 years old.** Party content (word lists, truth/dare, "never have I ever") must stay kid- and teen-friendly: no drinking rules, no 18+ content.
-- Use generic German names for games, not trademarked ones. For example, the pairs game is called "Pärchenjagd".
+- Use generic names for games in both languages, not trademarked ones. For example, the pairs game is called "Pärchenjagd" / "Pair Hunt".
 
 `GAMES.md` explains the current game lineup and has the backlog: tier B is next, tier C is later.
 
@@ -30,6 +30,16 @@ There are no unit or instrumented tests. To verify a change, install it on the e
 
 Release signing: if `JUXBOX_UPLOAD_*` properties are set in `~/.gradle/gradle.properties`, release builds use the Play upload key; otherwise they fall back to the debug key. Bump `versionCode` in `app/build.gradle.kts` for every Play upload. `dist/` (release APKs) is gitignored.
 
+## Languages
+
+English is the default (`res/values/strings.xml`), German is in `res/values-de/strings.xml`. The app follows the phone's language; from Android 13 on, users can also choose it per app in the system settings (`res/xml/locales.xml`). There is no language switch in the app itself.
+
+- `tr(R.string.x, args)` (`core/Text.kt`) returns a text anywhere, also in game logic outside of composables. The activity is recreated when the language changes, but the process lives on: never keep a text in a top-level `val` or an enum. Use a getter or store the resource id.
+- Word lists, questions and cards are Kotlin lists, one per language: `X.kt` holds German plus the getter that picks the list (`byLang`), `XEn.kt` holds English. They are written freshly per language, not translated word for word (tongue twisters, rhymes, letter frequencies).
+- Never compare or store translated texts. Exception: the chosen deck or category is stored by name and falls back to the default if the name is unknown.
+- Every new string goes into both languages; lint reports missing ones (`MissingTranslation`).
+- `Level` and `Song` know nothing of Android; their names are in `TileGame.kt`.
+
 ## Architecture
 
 **There is no navigation library.** `MainActivity` holds a single `running: Running?` state. When it is `null`, `HomeScreen` is shown. Otherwise the activity calls `game.content(GameContext)` directly, keeps the screen on, and maps Back to "exit game". Each launch gets a fresh `session` key, so "play again from the home screen" always resets the game's state.
@@ -43,12 +53,12 @@ The whole app runs fullscreen: `MainActivity` hides the system bars (immersive m
 **`GameContext`** is the only thing a game receives: `players`, `onExit`, `sfx` (sound + haptics) and `prefs`. Games keep their state in local `remember` state. There are no ViewModels.
 
 **Three families of games, each with its own shared kit:**
-- *Action / simultaneous* (`games/arcade/`, plus the "everyone at once" brain games): `ui/Widgets.kt` `PlayerZones` splits the screen into one zone per player. Zones facing the far side of the table are rotated 180°, and touch coordinates arrive in each zone's own upright system. The seat order is non-obvious and documented on `PlayerZones`. Player `i` always uses `PlayerColors[i]`. Use `Modifier.onTouchDown` (`ArcadeKit.kt`) instead of `clickable` so that presses register on finger-down and several fingers work at once. Real-time games drive physics with `GameLoop` (`ui/Overlays.kt`), which hands a `dt` capped at 50 ms to `onFrame`. `PinballEngine.kt` holds the pinball physics, kept separate from its UI. `FloatingExit` places the back button at the one screen spot no zone needs.
+- *Action / simultaneous* (`games/arcade/`, plus the "everyone at once" brain games): `ui/Widgets.kt` `PlayerZones` splits the screen into one zone per player. Zones facing the far side of the table are rotated 180°, and touch coordinates arrive in each zone's own upright system. The seat order is non-obvious and documented on `PlayerZones`. Player `i` always uses `PlayerColors[i]`. Use `Modifier.onTouchDown` (`ArcadeKit.kt`) instead of `clickable` so that presses register on finger-down and several fingers work at once. Real-time games drive physics with `GameLoop` (`ui/Overlays.kt`), which hands a `dt` capped at 50 ms to `onFrame`. `PinballEngine.kt` holds the pinball physics, kept separate from its UI: fixed sub-steps independent of the frame rate, friction proportional to the contact force, and funnels that meet the flippers without a step (a step traps the ball). `FloatingExit` places the back button at the one screen spot no zone needs.
   "Taktfieber" (`TileGame.kt`) is the rhythm game; its rules (tiles from notes, hit windows, hearts) are in `TileEngine.kt`, free of Android and UI. All its times are seconds of music *as heard*, which `MusicPlayer.time()` derives from the audio timestamps; never use a frame clock there.
 - *Brain / turn-based* (`games/brain/`): `BrainKit.kt` has the shared `ZonePhase`, winner titles and score entries. Tic-Tac-Toe and four-in-a-row have computer opponents with three difficulty levels; four-in-a-row uses minimax.
 - *Party / pass-the-phone* (`games/party/`): `ui/PartyKit.kt` has `PlayerNamesSetup` (names are remembered across games via `Prefs.playerNames`) and `PassScreen`, a curtain that keeps the next player from peeking. `PartyCommon.kt` has `ShuffleDeck` (no repeats until the list is exhausted), timer bars, the ranking and the winner screen. Word, question and card content lives in separate `*Words.kt` / `*Decks.kt` / `*Cards.kt` / `*Categories.kt` files. "Wer bin ich?" (`WhoAmI.kt`) is only a different deck and intro for the generic tilt-controlled forehead game in `Charades.kt`.
 
-**Shared UI** (`ui/`): `Theme.kt` defines the `Jux` palette, `PlayerColors` (with German colour names, used in texts like "Rot gewinnt!") and the Fredoka / Luckiest Guy fonts. `Overlays.kt` has `Countdown`, `ResultOverlay` + `Confetti`, `GameLoop` and `rememberTimerProgress`. `Widgets.kt` has `ChunkyButton`, `Pill`, `GameScreen` (the standard top-bar frame for turn-based and party games) and `ScoreChip`.
+**Shared UI** (`ui/`): `Theme.kt` defines the `Jux` palette, `PlayerColors` (with colour names, used in texts like "Red wins!") and the Fredoka / Luckiest Guy fonts. `Overlays.kt` has `Countdown`, `ResultOverlay` + `Confetti`, `GameLoop` and `rememberTimerProgress`. `Widgets.kt` has `ChunkyButton`, `Pill`, `GameScreen` (the standard top-bar frame for turn-based and party games) and `ScoreChip`.
 
 **Sound** (`core/Sfx.kt`): there are no audio assets. Each `Sound` enum entry is synthesised into a WAV in the cache dir on first launch and played through `SoundPool`. The file name carries a version suffix (`_v1`), so bump it after changing a synth so old cached WAVs get regenerated. `sfx.play()` / `sfx.buzz()` already respect the sound and vibration settings.
 
@@ -62,4 +72,4 @@ The whole app runs fullscreen: `MainActivity` hides the system bars (immersive m
 
 ## Store assets
 
-`store/` holds the Play listing (`listing.md`, de-DE only), the icon and feature graphic (sources in `store/src/`) and screenshots. `store/frame.sh screens/raw/x.png "Caption"` frames a raw emulator screenshot into a 1080×1920 store image. It needs headless Google Chrome and ImageMagick.
+`store/` holds the Play listing (`listing.md`, German and English), the icon and feature graphic (sources in `store/src/`) and screenshots. `store/frame.sh screens/raw/x.png "Caption"` frames a raw emulator screenshot into a 1080×1920 store image. It needs headless Google Chrome and ImageMagick.

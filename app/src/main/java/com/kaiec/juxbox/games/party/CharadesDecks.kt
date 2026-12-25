@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.core.byLang
+
 internal class CharadesDeck(val name: String, val emoji: String, val terms: List<String>)
 
 private val chTiere = commaList(
@@ -59,7 +61,7 @@ private val chExtra = commaList(
         "Ritterburg, Zeitmaschine, Flaschenpost"
 )
 
-internal val CharadesDecks: List<CharadesDeck> = listOf(
+internal val CharadesDecksDe: List<CharadesDeck> = listOf(
     CharadesDeck("Tiere", "🐘", chTiere),
     CharadesDeck("Berufe", "👷", chBerufe),
     CharadesDeck("Essen", "🍔", chEssen),
@@ -68,3 +70,5 @@ internal val CharadesDecks: List<CharadesDeck> = listOf(
     CharadesDeck("Gegenstände", "☂️", chGegenstaende),
     CharadesDeck("Gemischt", "🎲", chExtra + chTiere + chBerufe + chEssen + chPantomime + chSport + chGegenstaende),
 )
+
+internal val CharadesDecks get() = byLang(CharadesDecksDe, CharadesDecksEn)

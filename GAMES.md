@@ -5,7 +5,7 @@
 - **Einfachheit** (5 = sehr einfach umzusetzen): Spiellogik, Grafik, Physik, KI, Inhaltsaufwand (Wortlisten)
 - **Beliebtheit** (5 = sehr beliebt): eine Schätzung, wie bekannt das Spielprinzip ist – als Klassiker, als typisches Handy-Partyspiel oder durch Social-Media-Trends
 - **Ausgewogenheit**: Juxbox soll Action (gleichzeitig), Knobeln (rundenbasiert und Denken) und Party (Herumreichen, Reden) etwa gleich stark abdecken und dabei alle Spielerzahlen von 1 bis 20 bedienen.
-- **Jugendschutz**: keine Trinkspiele und keine 18+-Inhalte. Alle Texte sind für 8- bis 16-Jährige geschrieben.
+- **Jugendschutz**: keine Trinkspiele und keine 18+-Inhalte. Alle Texte sind für 8- bis 16-Jährige geschrieben, auf Deutsch und Englisch.
 - **Offline**: Alles läuft auf einem Gerät. Online-Funktionen entfallen.
 
 ## Stufe A – in Version 0.1 umgesetzt (23 Spiele)

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -68,7 +70,7 @@ fun ImposterGame(ctx: GameContext) {
     var phase by remember { mutableStateOf(ImpPhase.SETUP) }
     var names by remember { mutableStateOf(listOf<String>()) }
     var impCount by remember { mutableIntStateOf(prefs.getInt("imp_count", 1).coerceIn(1, 3)) }
-    var category by remember { mutableStateOf(prefs.getString("imp_cat", IMP_ALL) ?: IMP_ALL) }
+    var category by remember { mutableStateOf(prefs.getString("imp_cat", IMP_ALL)?.takeIf { n -> ImposterCategories.any { it.name == n } } ?: IMP_ALL) }
     var hint by remember { mutableStateOf(prefs.getInt("imp_hint", 1) == 1) }
 
     var word by remember { mutableStateOf("") }
@@ -97,7 +99,7 @@ fun ImposterGame(ctx: GameContext) {
         phase = ImpPhase.PASS
     }
 
-    GameScreen("Imposter", ctx.onExit) {
+    GameScreen(tr(R.string.g_imposter), ctx.onExit) {
         when (phase) {
             ImpPhase.SETUP -> PlayerNamesSetup(
                 ctx.prefs, min = 3, max = 20,
@@ -121,7 +123,7 @@ fun ImposterGame(ctx: GameContext) {
             ImpPhase.PASS -> PassScreen(
                 names[current], PlayerColors[current],
                 onReady = { ctx.sfx.play(Sound.POP); phase = ImpPhase.SHOW },
-                hint = "Spieler ${current + 1} von ${names.size} – gib das Handy an",
+                hint = tr(R.string.player_of_pass, current + 1, names.size),
             )
 
             ImpPhase.SHOW -> ImposterRevealCard(
@@ -171,7 +173,7 @@ private fun ColumnScope.ImposterOptions(
 ) {
     val maxImp = maxImpostors(count)
     Gap(10.dp)
-    PartyLabel("🕵️ Anzahl Imposter")
+    PartyLabel(tr(R.string.imp_count))
     Gap(4.dp)
     PartyPillRow(
         listOf(1, 2, 3), impCount.coerceAtMost(maxImp), { "$it" }, onImpCount,
@@ -179,22 +181,22 @@ private fun ColumnScope.ImposterOptions(
     )
     if (maxImp < 3) {
         Text(
-            if (maxImp == 1) "2 Imposter ab 5 Spielern, 3 ab 8" else "3 Imposter ab 8 Spielern",
+            if (maxImp == 1) tr(R.string.imp_limit_5) else tr(R.string.imp_limit_8),
             color = Jux.Faint, style = MaterialTheme.typography.bodySmall,
         )
     }
     Gap(8.dp)
-    PartyLabel("📚 Kategorie")
+    PartyLabel(tr(R.string.imp_category))
     Gap(4.dp)
     val cats = listOf(IMP_ALL) + ImposterCategories.map { it.name }
     PartyPillRow(
         cats, category,
-        { c -> if (c == IMP_ALL) "🎲 Alle" else ImposterCategories.first { it.name == c }.emoji + " " + c },
+        { c -> if (c == IMP_ALL) "🎲 " + tr(R.string.all) else ImposterCategories.first { it.name == c }.emoji + " " + c },
         onCategory, color = Jux.Sky,
     )
     Gap(8.dp)
     Pill(
-        if (hint) "💡 Imposter bekommt Hinweis: an" else "💡 Imposter bekommt Hinweis: aus",
+        if (hint) tr(R.string.imp_hint_on) else tr(R.string.imp_hint_off),
         hint, onHint, color = Jux.Sun,
     )
 }
@@ -221,7 +223,7 @@ private fun ImposterRevealCard(
         Gap(8.dp)
         BigLabel(name, color = color, size = 40)
         Text(
-            "Halte die Karte gedrückt – aber pass auf, dass niemand mitschaut! 👀",
+            tr(R.string.imp_hold_card),
             color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
         )
         Gap(16.dp)
@@ -254,10 +256,10 @@ private fun ImposterRevealCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🤫", fontSize = 72.sp)
                     Gap(10.dp)
-                    BigLabel("Gedrückt halten", color = Color.White, size = 30)
+                    BigLabel(tr(R.string.hold_down), color = Color.White, size = 30)
                     Gap(6.dp)
                     Text(
-                        if (seen) "Nochmal anschauen? Einfach wieder drücken." else "Dann siehst du dein geheimes Wort.",
+                        if (seen) tr(R.string.imp_look_again) else tr(R.string.imp_then_see),
                         color = Jux.Muted, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                     )
                 }
@@ -265,26 +267,26 @@ private fun ImposterRevealCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🕵️", fontSize = 72.sp)
                     Gap(8.dp)
-                    BigLabel("Du bist der Imposter 🤫", color = Color.White, size = 34)
+                    BigLabel(tr(R.string.imp_you_are), color = Color.White, size = 34)
                     Gap(12.dp)
                     if (hintCategory != null) {
-                        Text("Hinweis – Kategorie:", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.titleMedium)
+                        Text(tr(R.string.imp_hint_cat), color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.titleMedium)
                         BigLabel(hintCategory, color = Jux.Sun, size = 30)
                         Gap(8.dp)
                     }
                     Text(
-                        "Tu so, als ob du das Wort kennst!",
+                        tr(R.string.imp_pretend),
                         color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                     )
                 }
             } else {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Dein geheimes Wort:", color = Jux.Bg, style = MaterialTheme.typography.titleMedium)
+                    Text(tr(R.string.imp_your_word), color = Jux.Bg, style = MaterialTheme.typography.titleMedium)
                     Gap(10.dp)
                     BigLabel(word, color = Jux.Bg, size = if (word.length > 12) 34 else 46)
                     Gap(12.dp)
                     Text(
-                        "Nicht verraten! 🤐", color = Jux.Bg.copy(alpha = 0.8f),
+                        tr(R.string.imp_keep_secret), color = Jux.Bg.copy(alpha = 0.8f),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 }
@@ -292,7 +294,7 @@ private fun ImposterRevealCard(
         }
         Gap(16.dp)
         ChunkyButton(
-            if (isLast) "Alle bereit – los geht's!" else "Weiter",
+            if (isLast) tr(R.string.imp_all_ready) else tr(R.string.next),
             onNext, Modifier.fillMaxWidth(), color = if (isLast) Jux.Mint else Jux.Sun,
             emoji = if (isLast) "🎤" else "👉", enabled = seen && !pressed,
         )
@@ -317,23 +319,22 @@ private fun ImposterDiscussion(
         Gap(12.dp)
         Text("🎤", fontSize = 64.sp, modifier = Modifier.scale(pop.value))
         BigLabel(starterName, Modifier.scale(pop.value), starterColor, 44)
-        BigLabel("fängt an!", color = Jux.Sun, size = 30)
+        BigLabel(tr(R.string.goes_first), color = Jux.Sun, size = 30)
         Gap(14.dp)
         com.kaiec.juxbox.ui.Card(Modifier.fillMaxWidth()) {
             Text(
-                "Reihum sagt jeder ein Wort, das zum geheimen Wort passt – aber nicht zu offensichtlich! " +
-                    "Der Imposter muss gut bluffen. 😏",
+                tr(R.string.imp_round_1),
                 style = MaterialTheme.typography.bodyLarge, color = Color.White,
             )
             Gap(8.dp)
             Text(
-                "Noch unsicher? Macht einfach noch eine Runde. Zum Abstimmen zählt ihr bis 3 – und alle zeigen gleichzeitig auf ihren Verdächtigen! 👉",
+                tr(R.string.imp_round_2),
                 style = MaterialTheme.typography.bodyMedium, color = Jux.Muted,
             )
         }
         Gap(24.dp)
         ChunkyButton(
-            "Abgestimmt – auflösen!", { ctx.sfx.play(Sound.TAP); onResolve() },
+            tr(R.string.imp_voted), { ctx.sfx.play(Sound.TAP); onResolve() },
             Modifier.fillMaxWidth(), color = Jux.Coral, emoji = "🗳",
         )
         Gap(16.dp)
@@ -394,14 +395,14 @@ private fun ImposterResolution(
             if (step == ResStep.DRUM) {
                 Gap(120.dp)
                 Text("🥁", fontSize = 90.sp)
-                BigLabel("Trommelwirbel …", color = Jux.Sun, size = 34)
+                BigLabel(tr(R.string.drumroll), color = Jux.Sun, size = 34)
                 return@Column
             }
 
             if (step == ResStep.END) {
                 Text(if (impostorWins) "🕵️" else "🎉", fontSize = 72.sp)
                 BigLabel(
-                    if (impostorWins) (if (many) "Die Imposter gewinnen!" else "Der Imposter gewinnt!") else "Ihr habt gewonnen!",
+                    if (impostorWins) (if (many) tr(R.string.imp_many_win) else tr(R.string.imp_one_wins)) else tr(R.string.imp_group_wins),
                     color = if (impostorWins) Jux.Coral else Jux.Mint, size = 38,
                 )
                 Text(reason, color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
@@ -409,7 +410,7 @@ private fun ImposterResolution(
             }
 
             Text(
-                if (many) "Die Imposter waren …" else "Der Imposter war …",
+                if (many) tr(R.string.imp_were) else tr(R.string.imp_was),
                 color = Jux.Muted, style = MaterialTheme.typography.titleLarge,
             )
             Gap(8.dp)
@@ -429,57 +430,57 @@ private fun ImposterResolution(
 
             when (step) {
                 ResStep.WHO -> {
-                    BigLabel(if (many) "Habt ihr die Imposter erwischt?" else "Habt ihr den Imposter erwischt?", color = Color.White, size = 28)
+                    BigLabel(if (many) tr(R.string.imp_caught_many) else tr(R.string.imp_caught_one), color = Color.White, size = 28)
                     Text(
-                        "Haben die meisten auf den Imposter gezeigt?",
+                        tr(R.string.imp_most_pointed),
                         color = Jux.Muted, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                     )
                     Gap(16.dp)
-                    ChunkyButton("Ja, erwischt!", {
+                    ChunkyButton(tr(R.string.imp_yes), {
                         ctx.sfx.play(Sound.GOOD); step = ResStep.LAST_CHANCE
                     }, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🎯")
                     Gap(6.dp)
-                    ChunkyButton("Nein, entwischt", {
-                        finish(true, if (many) "Ihr habt die Imposter nicht erwischt." else "Ihr habt den Imposter nicht erwischt.")
+                    ChunkyButton(tr(R.string.imp_no), {
+                        finish(true, if (many) tr(R.string.imp_not_caught_many) else tr(R.string.imp_not_caught_one))
                     }, Modifier.fillMaxWidth(), color = Jux.Coral, emoji = "🙈")
                 }
                 ResStep.LAST_CHANCE -> {
                     com.kaiec.juxbox.ui.Card(Modifier.fillMaxWidth(), color = Jux.Surface2) {
-                        Text("⏳ Letzte Chance!", color = Jux.Sun, style = MaterialTheme.typography.titleLarge)
+                        Text(tr(R.string.last_chance), color = Jux.Sun, style = MaterialTheme.typography.titleLarge)
                         Gap(6.dp)
                         Text(
-                            "$who, welches Wort ist es? Sag es laut! Wenn du richtig rätst, " +
-                                (if (many) "gewinnt ihr Imposter " else "gewinnst du ") + "trotzdem.",
+                            if (many) tr(R.string.imp_guess_many, who)
+                            else tr(R.string.imp_guess_one, who),
                             style = MaterialTheme.typography.bodyLarge, color = Color.White,
                         )
                     }
                     Gap(16.dp)
-                    ChunkyButton("Gesagt – Wort aufdecken", {
+                    ChunkyButton(tr(R.string.imp_reveal), {
                         ctx.sfx.play(Sound.FLIP); step = ResStep.WORD_CHECK
                     }, Modifier.fillMaxWidth(), color = Jux.Sun, emoji = "👀")
                 }
                 ResStep.WORD_CHECK, ResStep.END -> {
-                    Text("Das geheime Wort war:", color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
+                    Text(tr(R.string.imp_word_was), color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
                     Gap(4.dp)
                     BigLabel(word, Modifier.scale(pop.value), Jux.Sun, if (word.length > 12) 40 else 52)
                     Text("($wordCat)", color = Jux.Faint, style = MaterialTheme.typography.titleMedium)
                     Gap(16.dp)
                     if (step == ResStep.WORD_CHECK) {
-                        BigLabel("Richtig geraten?", color = Color.White, size = 28)
+                        BigLabel(tr(R.string.imp_guessed_right), color = Color.White, size = 28)
                         Gap(12.dp)
-                        ChunkyButton("Ja, richtig", {
-                            finish(true, "$who hat das Wort erraten.")
+                        ChunkyButton(tr(R.string.yes_right), {
+                            finish(true, tr(R.string.imp_x_guessed, who))
                         }, Modifier.fillMaxWidth(), color = Jux.Coral, emoji = "😱")
                         Gap(6.dp)
-                        ChunkyButton("Nein, falsch", {
-                            finish(false, "Imposter erwischt und das Wort war falsch.")
+                        ChunkyButton(tr(R.string.no_wrong), {
+                            finish(false, tr(R.string.imp_caught_wrong))
                         }, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🎉")
                     } else {
-                        ChunkyButton("Nochmal (neues Wort)", onAgain, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🔁")
+                        ChunkyButton(tr(R.string.again_new_word), onAgain, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🔁")
                         Gap(6.dp)
-                        ChunkyButton("Spieler & Optionen", onSetup, Modifier.fillMaxWidth(), color = Jux.Sky, emoji = "👥")
+                        ChunkyButton(tr(R.string.players_options), onSetup, Modifier.fillMaxWidth(), color = Jux.Sky, emoji = "👥")
                         Gap(6.dp)
-                        ChunkyButton("Beenden", ctx.onExit, Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏠")
+                        ChunkyButton(tr(R.string.quit), ctx.onExit, Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏠")
                     }
                 }
                 ResStep.DRUM -> {}

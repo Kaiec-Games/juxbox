@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.barsPadding
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -195,12 +197,12 @@ private fun MathRound(ctx: GameContext, restart: () -> Unit) {
         if (phase == ZonePhase.OVER) {
             if (solo) {
                 ResultOverlay(
-                    title = if (newRecord) "Neuer Rekord! 🏆" else "Zeit um! ⏰",
+                    title = if (newRecord) tr(R.string.new_record_cup) else tr(R.string.time_up),
                     color = if (newRecord) Jux.Sun else Jux.Sky,
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "${scores[0]} Punkte in 60 Sekunden 🧮" + if (!newRecord) "\nRekord: $best" else "",
+                    subtitle = tr(R.string.score_60_math, scores[0]) + if (!newRecord) tr(R.string.nl_record, best) else "",
                     confetti = newRecord || scores[0] > 0,
                 )
             } else {
@@ -212,7 +214,7 @@ private fun MathRound(ctx: GameContext, restart: () -> Unit) {
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "Rechen-Champion! 🧠",
+                    subtitle = tr(R.string.math_champion),
                     mirrored = players >= 2,
                     scores = scoreEntries(scores),
                 )
@@ -279,10 +281,10 @@ private fun MathZone(
                         fontFamily = Display, fontSize = taskSize, maxLines = 1, textAlign = TextAlign.Center,
                     )
                     val note = when {
-                        solver == player -> if (solo) "✅ Richtig!" else "✅ Du warst am schnellsten!"
-                        solver >= 0 -> "⚡ ${PlayerColors.name(solver)} war schneller!"
-                        solver == -2 -> if (solo) "❌ Leider falsch!" else "😅 Niemand hatte recht"
-                        locked -> "❌ Falsch! Warte auf die nächste …"
+                        solver == player -> if (solo) tr(R.string.correct_check) else tr(R.string.you_fastest)
+                        solver >= 0 -> tr(R.string.x_was_faster_bolt, PlayerColors.name(solver))
+                        solver == -2 -> if (solo) tr(R.string.sadly_wrong) else tr(R.string.nobody_right)
+                        locked -> tr(R.string.wrong_wait)
                         else -> null
                     }
                     if (note != null) {

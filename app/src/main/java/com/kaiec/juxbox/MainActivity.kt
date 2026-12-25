@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.Modifier
 import com.kaiec.juxbox.core.GameContext
 import com.kaiec.juxbox.ui.hideSystemBars
+import com.kaiec.juxbox.core.AppText
 import com.kaiec.juxbox.core.GameInfo
 import com.kaiec.juxbox.core.Prefs
 import com.kaiec.juxbox.core.Sfx
@@ -41,6 +42,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(0), navigationBarStyle = SystemBarStyle.dark(0))
         super.onCreate(savedInstanceState)
+        AppText.resources = resources
         prefs = Prefs(this)
         sfx = Sfx(this, prefs)
         window.hideSystemBars()

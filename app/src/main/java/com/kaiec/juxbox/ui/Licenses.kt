@@ -1,6 +1,8 @@
 package com.kaiec.juxbox.ui
 
+import com.kaiec.juxbox.core.tr
 import androidx.annotation.RawRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
@@ -33,7 +35,7 @@ import com.kaiec.juxbox.R
 /** A third-party component bundled in the app, with its copyright line and license. */
 private class Component(
     val name: String,
-    val what: String,
+    @StringRes val what: Int?,
     val copyright: String,
     val license: String,
     @RawRes val text: Int,
@@ -41,23 +43,23 @@ private class Component(
 
 private val COMPONENTS = listOf(
     Component(
-        "Fredoka", "Schrift (Fließtext)",
+        "Fredoka", R.string.lic_font_body,
         "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)",
         "SIL Open Font License 1.1", R.raw.license_ofl,
     ),
     Component(
-        "Luckiest Guy", "Schrift (Überschriften)",
+        "Luckiest Guy", R.string.lic_font_head,
         "Copyright (c) 2010 by Brian J. Bonislawsky DBA Astigmatic (AOETI). Luckiest Guy is a trademark of Astigmatic (AOETI).",
         "Apache License 2.0", R.raw.license_apache2,
     ),
     Component(
         "Android Jetpack (AndroidX)",
-        "Jetpack Compose (UI, Foundation, Material 3, Material Icons), Activity, Core",
+        null,
         "Copyright The Android Open Source Project",
         "Apache License 2.0", R.raw.license_apache2,
     ),
     Component(
-        "Kotlin & kotlinx.coroutines", "Programmiersprache und Laufzeitbibliotheken",
+        "Kotlin & kotlinx.coroutines", R.string.lic_kotlin,
         "Copyright JetBrains s.r.o. and Kotlin Programming Language contributors",
         "Apache License 2.0", R.raw.license_apache2,
     ),
@@ -68,15 +70,13 @@ private val COMPONENTS = listOf(
 fun LicensesDialog(onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
         HideSystemBarsInDialog()
-        GameScreen("Lizenzen", onDismiss) {
+        GameScreen(tr(R.string.licenses), onDismiss) {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),
             ) {
                 item {
                     Text(
-                        "Juxbox verwendet diese Open-Source-Komponenten. Vielen Dank an alle, die sie entwickeln! 💛\n" +
-                            "Emojis werden von der Systemschrift deines Handys dargestellt und sind nicht in der App enthalten. " +
-                            "Alle Töne erzeugt die App selbst.",
+                        tr(R.string.lic_intro),
                         color = Jux.Muted, style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
@@ -100,13 +100,13 @@ private fun ComponentCard(c: Component) {
             .background(Jux.Surface).padding(16.dp),
     ) {
         Text(c.name, style = MaterialTheme.typography.titleLarge)
-        Text(c.what, color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
+        Text(c.what?.let { tr(it) } ?: "Jetpack Compose (UI, Foundation, Material 3, Material Icons), Activity, Core", color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
         Gap(6.dp)
         Text(c.copyright, style = MaterialTheme.typography.bodySmall, color = Jux.Muted)
         Gap(8.dp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(c.license, color = Jux.Sun, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-            Pill(if (open) "Ausblenden" else "Lizenztext", open, { open = !open }, color = Jux.Sky)
+            Pill(if (open) tr(R.string.hide) else tr(R.string.license_text), open, { open = !open }, color = Jux.Sky)
         }
         if (open) {
             Gap(10.dp)

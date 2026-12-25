@@ -1,9 +1,11 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.core.byLang
+
 /** Word category for Imposter. */
 internal class ImpCategory(val name: String, val emoji: String, val words: List<String>)
 
-internal val ImposterCategories: List<ImpCategory> = listOf(
+internal val ImposterCategoriesDe: List<ImpCategory> = listOf(
     ImpCategory(
         "Tiere", "🐾", commaList(
             "Hund, Katze, Maus, Pferd, Kuh, Schwein, Schaf, Ziege, Huhn, Ente, Hase, Elefant, Giraffe, Löwe, Tiger, " +
@@ -82,4 +84,7 @@ internal val ImposterCategories: List<ImpCategory> = listOf(
     ),
 )
 
+/** Stored in the settings, not shown: the choice "all categories". */
 internal const val IMP_ALL = "Alle"
+
+internal val ImposterCategories get() = byLang(ImposterCategoriesDe, ImposterCategoriesEn)

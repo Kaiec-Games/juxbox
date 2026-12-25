@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.core.byLang
+
 /** Fairy-tale, book, cartoon, film and game characters. */
 private val whoFiguren = commaList(
     "Rotkäppchen, Hänsel, Gretel, Schneewittchen, Aschenputtel, Dornröschen, Rapunzel, Rumpelstilzchen, Frau Holle, " +
@@ -42,9 +44,11 @@ private val whoRollen = commaList(
         "Yeti, Troll, Kobold"
 )
 
-internal val WhoAmIDecks: List<CharadesDeck> = listOf(
+internal val WhoAmIDecksDe: List<CharadesDeck> = listOf(
     CharadesDeck("Gemischt", "🎲", whoFiguren + whoMenschen + whoRollen),
     CharadesDeck("Figuren", "🧚", whoFiguren),
     CharadesDeck("Berühmte Menschen", "🌍", whoMenschen),
     CharadesDeck("Leicht: Rollen", "🧙", whoRollen),
 )
+
+internal val WhoAmIDecks get() = byLang(WhoAmIDecksDe, WhoAmIDecksEn)

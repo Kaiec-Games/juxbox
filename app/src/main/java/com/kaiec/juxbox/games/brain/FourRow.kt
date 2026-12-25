@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -187,8 +189,8 @@ fun FourRowGame(ctx: GameContext) {
     val scope = rememberCoroutineScope()
 
     fun name(p: Int) = when {
-        vsCpu && p == 1 -> "Du"
-        vsCpu -> "Computer"
+        vsCpu && p == 1 -> tr(R.string.you)
+        vsCpu -> tr(R.string.computer)
         else -> PlayerColors.name(p - 1)
     }
 
@@ -248,7 +250,7 @@ fun FourRowGame(ctx: GameContext) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        GameScreen("Viererreihe", ctx.onExit) {
+        GameScreen(tr(R.string.g_fourrow), ctx.onExit) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -257,7 +259,7 @@ fun FourRowGame(ctx: GameContext) {
                 if (vsCpu) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("🤖", fontSize = 24.sp)
-                        listOf("Leicht", "Mittel", "Schwer").forEachIndexed { i, l ->
+                        listOf(tr(R.string.easy), tr(R.string.medium), tr(R.string.hard)).forEachIndexed { i, l ->
                             Pill(l, level == i, {
                                 level = i
                                 ctx.prefs.putInt("fourrow_level", i)
@@ -279,12 +281,12 @@ fun FourRowGame(ctx: GameContext) {
                     0f, 3.99f, infiniteRepeatable(tween(1200, easing = LinearEasing)), label = "d",
                 )
                 val status = when {
-                    winner == 0 -> "Unentschieden! 🤝"
-                    winner > 0 && vsCpu && winner == 2 -> "Der Computer gewinnt 🤖"
-                    winner > 0 -> "${name(winner)} ${if (vsCpu) "gewinnst" else "gewinnt"}! 🎉"
-                    cpuTurn -> "🤖 überlegt" + ".".repeat(dots.toInt())
-                    vsCpu -> "Du bist dran! 👇"
-                    else -> "${name(turn)} ist dran ${if (turn == 1) "🔴" else "🔵"}"
+                    winner == 0 -> tr(R.string.draw_hands)
+                    winner > 0 && vsCpu && winner == 2 -> tr(R.string.computer_wins_bot)
+                    winner > 0 -> if (vsCpu) tr(R.string.you_win_party) else tr(R.string.x_wins_party, name(winner))
+                    cpuTurn -> tr(R.string.bot_thinking) + ".".repeat(dots.toInt())
+                    vsCpu -> tr(R.string.your_turn_down)
+                    else -> tr(R.string.x_turn_mark, name(turn), if (turn == 1) "🔴" else "🔵")
                 }
                 Text(
                     status, textAlign = TextAlign.Center, fontFamily = Display, fontSize = 28.sp,
@@ -311,16 +313,16 @@ fun FourRowGame(ctx: GameContext) {
         if (showResult) {
             ResultOverlay(
                 title = when {
-                    winner == 0 -> "Unentschieden!"
-                    vsCpu && winner == 1 -> "Du gewinnst! 🎉"
-                    vsCpu -> "Der Computer gewinnt! 🤖"
-                    else -> "${name(winner)} gewinnt! 🎉"
+                    winner == 0 -> tr(R.string.draw)
+                    vsCpu && winner == 1 -> tr(R.string.you_win_party)
+                    vsCpu -> tr(R.string.computer_wins_big)
+                    else -> tr(R.string.x_wins_party, name(winner))
                 },
                 color = if (winner == 0) Jux.Muted else PlayerColors[winner - 1],
                 onAgain = ::newRound,
                 onExit = ctx.onExit,
                 sfx = ctx.sfx,
-                subtitle = "Spielstand",
+                subtitle = tr(R.string.standings),
                 confetti = winner > 0 && !(vsCpu && winner == 2),
                 scores = listOf(
                     PlayerColors[0] to "🔴 ${score[0]}",

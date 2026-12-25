@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.animation.core.animateFloatAsState
@@ -121,14 +123,14 @@ fun MolesGame(ctx: GameContext) {
                 // read the old record once per game end – a recomposition must not flip "Neuer Rekord" to "Rekord: s"
                 val best = remember { ctx.prefs.getInt("best_moles", 0).also { if (s > it) ctx.prefs.putInt("best_moles", s) } }
                 ResultOverlay(
-                    "$s Punkte!", Jux.Sun, onAgain = st::reset, onExit = ctx.onExit, sfx = ctx.sfx,
-                    subtitle = if (s > best) "Neuer Rekord! 🎉" else "Rekord: $best",
+                    tr(R.string.score_big, s), Jux.Sun, onAgain = st::reset, onExit = ctx.onExit, sfx = ctx.sfx,
+                    subtitle = if (s > best) tr(R.string.new_record) else tr(R.string.record_x, best),
                 )
             } else {
                 val top = st.scores.max()
                 val winners = st.scores.indices.filter { st.scores[it] == top }
                 ResultOverlay(
-                    if (winners.size > 1) "Unentschieden!" else "${PlayerColors.name(winners[0])} gewinnt!",
+                    if (winners.size > 1) tr(R.string.draw) else tr(R.string.x_wins, PlayerColors.name(winners[0])),
                     if (winners.size > 1) Color.White else PlayerColors[winners[0]],
                     onAgain = st::reset, onExit = ctx.onExit, sfx = ctx.sfx, mirrored = n >= 2,
                     scores = st.scores.mapIndexed { i, s -> PlayerColors[i] to "$s" },

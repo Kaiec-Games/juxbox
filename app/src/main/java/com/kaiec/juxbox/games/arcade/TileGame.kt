@@ -1,6 +1,9 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -95,10 +98,13 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.random.Random
 
-private enum class TileMode(val label: String, val emoji: String, val text: String) {
-    TURNS("Abwechselnd", "🔄", "Nacheinander derselbe Song. Wer holt mehr Punkte?"),
-    DUEL("Duell", "⚔️", "Gegenüber, beide mit denselben Kacheln. Wer trifft besser?"),
-    DUET("Duett", "🤝", "Gegenüber und zusammen: Die Melodie wandert hin und her, die Herzen teilt ihr euch."),
+private enum class TileMode(@StringRes private val labelId: Int, val emoji: String, @StringRes private val textId: Int) {
+    TURNS(R.string.tiles_turns, "🔄", R.string.tiles_turns_text),
+    DUEL(R.string.tiles_duel, "⚔️", R.string.tiles_duel_text),
+    DUET(R.string.tiles_duet, "🤝", R.string.tiles_duet_text);
+
+    val label get() = tr(labelId)
+    val text get() = tr(textId)
 }
 
 /** [song] null = endless. */
@@ -107,6 +113,21 @@ private class Pick(val song: Song?, val level: Level, val mode: TileMode?) {
     val facing get() = mode == TileMode.DUEL || mode == TileMode.DUET
     val key get() = "tiles_${song?.id ?: "endless"}_${level.name.lowercase()}"
 }
+
+/** Names of the levels and songs. They live here because [Level] and [Song] know nothing of Android. */
+private val Level.label get() = when (this) { Level.EASY -> tr(R.string.easy); Level.NORMAL -> tr(R.string.normal); Level.HARD -> tr(R.string.fast) }
+private val Song.label get() = when (id) {
+    "insel" -> tr(R.string.song_insel)
+    "freude" -> tr(R.string.song_freude)
+    "neon" -> tr(R.string.song_neon)
+    "elise" -> tr(R.string.song_elise)
+    "brause" -> tr(R.string.song_brause)
+    "gewitter" -> tr(R.string.song_gewitter)
+    "rakete" -> tr(R.string.song_rakete)
+    "troll" -> tr(R.string.song_troll)
+    else -> title
+}
+private val Song.origin get() = if (id == "koro") tr(R.string.song_folk_russia) else by
 
 private class Outcome(val score: Int, val stars: Int, val progress: Int, val survived: Boolean, val bestStreak: Int)
 
@@ -148,7 +169,7 @@ private fun SongMenu(
     ctx: GameContext, level: Level, mode: TileMode, list: LazyListState,
     onLevel: (Level) -> Unit, onMode: (TileMode) -> Unit, onPick: (Song?) -> Unit,
 ) {
-    GameScreen("Taktfieber", ctx.onExit) {
+    GameScreen(tr(R.string.g_tiles), ctx.onExit) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (l in Level.entries) Pill("${l.emoji} ${l.label}", l == level, { onLevel(l) }, color = Jux.Mint)
@@ -165,7 +186,7 @@ private fun SongMenu(
                 Gap(10.dp)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Jux.Coral).bouncyClick { ctx.prefs.sound = true }.padding(14.dp, 10.dp),
-                ) { Text("🔇 Der Ton ist aus. Tippe hier, um ihn einzuschalten.", style = MaterialTheme.typography.titleSmall) }
+                ) { Text(tr(R.string.sound_is_off), style = MaterialTheme.typography.titleSmall) }
             }
             Gap(12.dp)
         }
@@ -173,8 +194,8 @@ private fun SongMenu(
             Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp), state = list,
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            item { SongRow(null, "Endlos", "Immer neue Musik, immer schneller", "♾️", level, ctx.prefs) { onPick(null) } }
-            items(Songs, key = { it.id }) { s -> SongRow(s, s.title, s.by, s.emoji, level, ctx.prefs) { onPick(s) } }
+            item { SongRow(null, tr(R.string.endless), tr(R.string.endless_text), "♾️", level, ctx.prefs) { onPick(null) } }
+            items(Songs, key = { it.id }) { s -> SongRow(s, s.label, s.origin, s.emoji, level, ctx.prefs) { onPick(s) } }
             item { Gap(12.dp) }
         }
     }
@@ -192,13 +213,13 @@ private fun SongRow(song: Song?, title: String, by: String, emoji: String, level
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (best > 0) "$by · Rekord $best" else by, color = Jux.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (best > 0) by + " · " + tr(R.string.record_x, best) else by, color = Jux.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (song != null) Row {
             for (i in 1..3) Text("★", fontSize = 20.sp, color = if (i <= stars) Jux.Sun else Jux.Faint.copy(alpha = 0.5f))
         }
         Spacer(Modifier.width(10.dp))
-        RoundButton(Icons.Rounded.PlayArrow, onClick, color = song.color, tint = Jux.Bg, size = 40.dp, contentDescription = "$title spielen")
+        RoundButton(Icons.Rounded.PlayArrow, onClick, color = song.color, tint = Jux.Bg, size = 40.dp, contentDescription = tr(R.string.play_x, title))
     }
 }
 
@@ -212,7 +233,7 @@ private fun record(prefs: Prefs, pick: Pick, o: Outcome): Boolean {
     return o.score > best
 }
 
-private const val TO_MENU = "Andere Musik"
+private val TO_MENU get() = tr(R.string.other_music)
 
 /** One player alone, or two facing each other. */
 @Composable
@@ -229,27 +250,27 @@ private fun SingleRun(ctx: GameContext, pick: Pick, again: () -> Unit, menu: () 
                 else -> if (o[0].score > o[1].score) 0 else 1
             }
             ResultOverlay(
-                if (w < 0) "Gleichstand!" else "${PlayerColors.name(w)} gewinnt!", if (w < 0) Jux.Sun else PlayerColors[w],
-                again, menu, ctx.sfx, mirrored = true, subtitle = "Rot ${o[0].score} : ${o[1].score} Blau", exitLabel = TO_MENU, exitEmoji = "🎵",
+                if (w < 0) tr(R.string.tie) else tr(R.string.x_wins, PlayerColors.name(w)), if (w < 0) Jux.Sun else PlayerColors[w],
+                again, menu, ctx.sfx, mirrored = true, subtitle = "${PlayerColors.name(0)} ${o[0].score} : ${o[1].score} ${PlayerColors.name(1)}", exitLabel = TO_MENU, exitEmoji = "🎵",
             )
         }
         else -> {
             val duet = pick.mode == TileMode.DUET
             val s = Outcome(o.sumOf { it.score }, o.minOf { it.stars }, o[0].progress, o[0].survived, o.maxOf { it.bestStreak })
             val title = when {
-                pick.song == null -> "${s.score} Punkte!"
-                s.survived -> if (s.stars == 3) "Großartig!" else "Geschafft!"
-                else -> "Schade!"
+                pick.song == null -> tr(R.string.score_big, s.score)
+                s.survived -> if (s.stars == 3) tr(R.string.great) else tr(R.string.done)
+                else -> tr(R.string.too_bad)
             }
             val line = buildList {
                 if (pick.song != null && s.survived) add("★".repeat(s.stars) + "☆".repeat(3 - s.stars))
-                if (pick.song != null && !s.survived) add("${s.progress} % vom Song")
-                if (pick.song != null) add("${s.score} Punkte")
-                add("Beste Serie: ${s.bestStreak}")
+                if (pick.song != null && !s.survived) add(tr(R.string.percent_of_song, s.progress))
+                if (pick.song != null) add(tr(R.string.score_x, s.score))
+                add(tr(R.string.best_streak, s.bestStreak))
             }.joinToString(" · ")
             ResultOverlay(
                 title, if (s.survived || pick.song == null) Jux.Sun else Jux.Coral, again, menu, ctx.sfx, mirrored = duet,
-                confetti = s.survived || pick.song == null, subtitle = if (fresh) "$line\nNeuer Rekord! 🎉" else line, exitLabel = TO_MENU, exitEmoji = "🎵",
+                confetti = s.survived || pick.song == null, subtitle = if (fresh) tr(R.string.x_new_record, line) else line, exitLabel = TO_MENU, exitEmoji = "🎵",
             )
         }
     }
@@ -268,14 +289,14 @@ private fun Turns(ctx: GameContext, pick: Pick, again: () -> Unit, menu: () -> U
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             if (turn == 1) {
-                Text("Rot hat ${done[0].score} Punkte", color = PlayerColors[0], style = MaterialTheme.typography.headlineSmall)
+                Text(tr(R.string.x_has_score, PlayerColors.name(0), done[0].score), color = PlayerColors[0], style = MaterialTheme.typography.headlineSmall)
                 Gap(24.dp)
             }
-            BigLabel("${PlayerColors.name(turn)} ist dran", color = PlayerColors[turn], size = 46)
+            BigLabel(tr(R.string.x_turn, PlayerColors.name(turn)), color = PlayerColors[turn], size = 46)
             Gap(8.dp)
-            Text(pick.song?.let { "${it.emoji} ${it.title}" } ?: "♾️ Endlos", color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
+            Text(pick.song?.let { "${it.emoji} ${it.label}" } ?: ("♾️ " + tr(R.string.endless)), color = Jux.Muted, style = MaterialTheme.typography.titleLarge)
             Gap(28.dp)
-            ChunkyButton("Los geht's", { playing = true }, Modifier.widthIn(min = 220.dp), color = Jux.Mint)
+            ChunkyButton(tr(R.string.lets_go), { playing = true }, Modifier.widthIn(min = 220.dp), color = Jux.Mint)
             Gap(10.dp)
             ChunkyButton(TO_MENU, menu, Modifier.widthIn(min = 220.dp), color = Jux.Surface3)
         }
@@ -284,8 +305,8 @@ private fun Turns(ctx: GameContext, pick: Pick, again: () -> Unit, menu: () -> U
             val w = if (a.score == b.score) -1 else if (a.score > b.score) 0 else 1
             Box(Modifier.fillMaxSize().background(Jux.Bg)) {
                 ResultOverlay(
-                    if (w < 0) "Gleichstand!" else "${PlayerColors.name(w)} gewinnt!", if (w < 0) Jux.Sun else PlayerColors[w], again, menu, ctx.sfx,
-                    scores = listOf(PlayerColors[0] to "Rot ${a.score}", PlayerColors[1] to "Blau ${b.score}"), exitLabel = TO_MENU, exitEmoji = "🎵",
+                    if (w < 0) tr(R.string.tie) else tr(R.string.x_wins, PlayerColors.name(w)), if (w < 0) Jux.Sun else PlayerColors[w], again, menu, ctx.sfx,
+                    scores = listOf(PlayerColors[0] to "${PlayerColors.name(0)} ${a.score}", PlayerColors[1] to "${PlayerColors.name(1)} ${b.score}"), exitLabel = TO_MENU, exitEmoji = "🎵",
                 )
             }
         }
@@ -425,7 +446,7 @@ private fun Stage(ctx: GameContext, pick: Pick, turn: Int, onQuit: () -> Unit, o
             Lanes(s, s.sides[0], measurer) { frame }
             RoundButton(
                 Icons.AutoMirrored.Rounded.ArrowBack, onQuit, Modifier.topBarPadding().padding(10.dp),
-                color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = "Zurück",
+                color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = tr(R.string.back),
             )
         }
         if (resuming) Countdown(ctx.sfx, onDone = { resuming = false; if (paused) { paused = false; s.music.resume() } }, mirrored = pick.facing)
@@ -433,9 +454,9 @@ private fun Stage(ctx: GameContext, pick: Pick, turn: Int, onQuit: () -> Unit, o
             Modifier.fillMaxSize().background(Jux.Bg2.copy(alpha = 0.85f)).clickable(enabled = false) { }.padding(horizontal = 40.dp),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            BigLabel("Pause", color = Jux.Sun, size = 52)
+            BigLabel(tr(R.string.pause), color = Jux.Sun, size = 52)
             Gap(20.dp)
-            ChunkyButton("Weiter", { resuming = true }, Modifier.widthIn(min = 220.dp), color = Jux.Mint, emoji = "▶️")
+            ChunkyButton(tr(R.string.resume), { resuming = true }, Modifier.widthIn(min = 220.dp), color = Jux.Mint, emoji = "▶️")
             Gap(10.dp)
             ChunkyButton(TO_MENU, onQuit, Modifier.widthIn(min = 220.dp), color = Jux.Surface3, emoji = "🎵")
         }
@@ -543,7 +564,7 @@ private fun DrawScope.drawLanes(s: Session, side: Side, measurer: TextMeasurer) 
     }
     side.sparks.lastOrNull()?.let { k ->
         val a = ((now - k.born) / 0.6).toFloat().coerceIn(0f, 1f)
-        val label = k.grade?.label ?: "Daneben!"
+        val label = when (k.grade) { Grade.PERFECT -> tr(R.string.perfect); Grade.GOOD -> tr(R.string.good); Grade.OK -> tr(R.string.okay); null -> tr(R.string.miss) }
         val color = when (k.grade) { Grade.PERFECT -> Jux.Sun; Grade.GOOD -> Jux.Mint; Grade.OK -> Jux.Sky; null -> Jux.Coral }
         text(label, if (solo) 30f else 24f, color.copy(alpha = 1 - a * a), w / 2, line + (h - line) * 0.45f, 1f + 0.35f * exp(-a * 9))
     }
@@ -571,14 +592,14 @@ private fun DrawScope.drawLanes(s: Session, side: Side, measurer: TextMeasurer) 
 
     // ---- words before the first tile, and while knocked out
     if (out) {
-        text("Auszeit!", if (solo) 48f else 40f, Jux.Coral, w / 2, line * 0.4f)
-        text("Gleich geht's weiter", 18f, Color.White, w / 2, line * 0.6f)
+        text(tr(R.string.time_out), if (solo) 48f else 40f, Jux.Coral, w / 2, line * 0.4f)
+        text(tr(R.string.back_soon), 18f, Color.White, w / 2, line * 0.6f)
     }
     val begin = s.piece.bar(2)?.start ?: 0.0
     if (now < begin) {
         val a = ((begin - now) / 0.8).toFloat().coerceIn(0f, 1f)
-        text(s.pick.song?.title ?: "Endlos", if (solo) 36f else 28f, Jux.Sun.copy(alpha = a), w / 2, line * 0.4f)
-        val hint = when (s.pick.mode) { TileMode.DUET -> "Ihr spielt abwechselnd und zusammen"; TileMode.DUEL -> "Wer trifft besser?"; else -> "Triff die Kacheln auf der Linie" }
+        text(s.pick.song?.label ?: tr(R.string.endless), if (solo) 36f else 28f, Jux.Sun.copy(alpha = a), w / 2, line * 0.4f)
+        val hint = when (s.pick.mode) { TileMode.DUET -> tr(R.string.duet_hint); TileMode.DUEL -> tr(R.string.who_hits_better); else -> tr(R.string.hit_on_line) }
         text(hint, 17f, Color.White.copy(alpha = a), w / 2, line * 0.4f + (if (solo) 44 else 34).dp.toPx())
     }
 }

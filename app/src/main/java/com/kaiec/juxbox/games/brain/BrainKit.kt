@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -56,11 +58,11 @@ internal fun scoreEntries(scores: List<Int>): List<Pair<Color, String>> =
 
 /** "Rot gewinnt! 🏆" or "Rot & Blau gewinnen! 🏆" for ties. */
 internal fun winnersTitle(winners: List<Int>): String = when (winners.size) {
-    0 -> "Unentschieden! 🤝"
-    1 -> "${PlayerColors.name(winners[0])} gewinnt! 🏆"
+    0 -> tr(R.string.draw_hands)
+    1 -> tr(R.string.x_wins_cup, PlayerColors.name(winners[0]))
     else -> {
         val names = winners.map { PlayerColors.name(it) }
-        names.dropLast(1).joinToString(", ") + " & " + names.last() + " gewinnen! 🏆"
+        names.dropLast(1).joinToString(", ") + " & " + names.last() + tr(R.string.win_cup_suffix)
     }
 }
 

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -58,74 +60,6 @@ private enum class LbPhase { SETUP, PLAY, END }
 private const val LB_CARDS = 15
 private const val LB_SECONDS = 10
 
-/** Letters weighted by how easy they are in German; C, Q, X, Y, J, V are left out. */
-private const val LB_LETTERS =
-    "AAAA" + "BBBB" + "DDD" + "EEE" + "FFFF" + "GGGG" + "HHHH" + "II" + "KKKK" + "LLL" + "MMMM" + "NN" +
-        "OO" + "PPP" + "RRR" + "SSSSS" + "TTTT" + "U" + "WWW" + "Z"
-
-internal val LetterCategories: List<String> = lineList(
-    """
-    Tier
-    Stadt
-    Land
-    Vorname
-    Beruf
-    Essen
-    Obst oder Gemüse
-    Getränk
-    Etwas im Kinderzimmer
-    Etwas in der Küche
-    Etwas im Badezimmer
-    Kleidungsstück
-    Sportart
-    Körperteil
-    Pflanze
-    Fahrzeug
-    Spielzeug
-    Süßigkeit
-    Etwas Rundes
-    Etwas Grünes
-    Etwas Rotes
-    Etwas, das fliegt
-    Etwas aus dem Supermarkt
-    Märchenfigur
-    Berühmte Person
-    Film oder Serie
-    Etwas in der Schultasche
-    Zootier
-    Werkzeug
-    Hobby
-    Eigenschaft (Adjektiv)
-    Tätigkeit (Verb)
-    Etwas im Garten
-    Etwas am Strand
-    Etwas aus Holz
-    Etwas Kaltes
-    Etwas Weiches
-    Gefühl
-    Möbelstück
-    Etwas Süßes
-    Etwas im Wald
-    Fantasiefigur
-    Elektrogerät
-    Etwas im Kühlschrank
-    Spiel
-    Name für ein Haustier
-    Etwas, das Geräusche macht
-    Etwas im Weltall
-    Ort in der Stadt
-    Etwas auf dem Bauernhof
-    Etwas für den Urlaub
-    Etwas im Auto
-    Etwas Ekliges
-    Etwas, das man sammeln kann
-    Etwas mit Rädern
-    Wort mit drei Silben
-    Etwas Gelbes
-    Etwas im Klassenzimmer
-    """
-)
-
 @Composable
 fun LetterBlitzGame(ctx: GameContext) {
     var phase by remember { mutableStateOf(LbPhase.SETUP) }
@@ -141,7 +75,7 @@ fun LetterBlitzGame(ctx: GameContext) {
     fun dealCard() {
         category = deck.next()
         var l: Char
-        do { l = LB_LETTERS.random() } while (l == letter)
+        do { l = LetterPool.random() } while (l == letter)
         letter = l
         timeUp = false
         card++
@@ -168,7 +102,7 @@ fun LetterBlitzGame(ctx: GameContext) {
         if (card >= LB_CARDS) phase = LbPhase.END else dealCard()
     }
 
-    GameScreen("Buchstabenblitz", ctx.onExit) {
+    GameScreen(tr(R.string.g_letters), ctx.onExit) {
         when (phase) {
             LbPhase.SETUP -> PlayerNamesSetup(
                 ctx.prefs, min = 2, max = 12,
@@ -180,11 +114,11 @@ fun LetterBlitzGame(ctx: GameContext) {
                 extra = {
                     Gap(10.dp)
                     Pill(
-                        if (timerOn) "⏱ 10-Sekunden-Timer: an" else "⏱ 10-Sekunden-Timer: aus",
+                        if (timerOn) tr(R.string.timer_on) else tr(R.string.timer_off),
                         timerOn, { timerOn = !timerOn; ctx.sfx.play(Sound.TAP) }, color = Jux.Sun,
                     )
                     Text(
-                        "$LB_CARDS Karten pro Spiel. Wer zuerst etwas Passendes ruft, bekommt die Karte!",
+                        tr(R.string.letters_intro, LB_CARDS),
                         color = Jux.Faint, style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier.padding(top = 6.dp),
                     )
@@ -208,10 +142,10 @@ fun LetterBlitzGame(ctx: GameContext) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            "Karte $card von $LB_CARDS", color = Jux.Muted,
+                            tr(R.string.card_of, card, LB_CARDS), color = Jux.Muted,
                             style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f),
                         )
-                        Pill("🏁 Ende", false, { ctx.sfx.play(Sound.TAP); phase = LbPhase.END })
+                        Pill(tr(R.string.end_flag), false, { ctx.sfx.play(Sound.TAP); phase = LbPhase.END })
                     }
                     Gap(6.dp)
                     Row(
@@ -220,13 +154,13 @@ fun LetterBlitzGame(ctx: GameContext) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
-                            Text("Kategorie", color = Jux.Muted, style = MaterialTheme.typography.labelMedium)
+                            Text(tr(R.string.category), color = Jux.Muted, style = MaterialTheme.typography.labelMedium)
                             Text(
                                 category, color = Color.White,
                                 style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp, lineHeight = 30.sp),
                             )
                             Gap(4.dp)
-                            Text("mit dem Anfangsbuchstaben …", color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
+                            Text(tr(R.string.starting_with), color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
                         }
                         Spacer(Modifier.width(10.dp))
                         Box(
@@ -239,13 +173,13 @@ fun LetterBlitzGame(ctx: GameContext) {
                         val p = rememberTimerProgress(card, LB_SECONDS * 1000)
                         PartyTimerBar(p, color = Jux.Sun)
                         Box(Modifier.fillMaxWidth().height(24.dp), contentAlignment = Alignment.Center) {
-                            if (timeUp) Text("⏰ Zeit um! Wer war noch schnell genug?", color = Jux.Coral, style = MaterialTheme.typography.labelLarge)
+                            if (timeUp) Text(tr(R.string.time_up_who), color = Jux.Coral, style = MaterialTheme.typography.labelLarge)
                         }
                     } else {
                         Gap(4.dp)
                     }
                     Text(
-                        "Wer hat zuerst etwas Passendes gerufen?", color = Jux.Sun,
+                        tr(R.string.who_was_first), color = Jux.Sun,
                         style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -276,7 +210,7 @@ fun LetterBlitzGame(ctx: GameContext) {
                     }
                     Gap(8.dp)
                     ChunkyButton(
-                        "Keiner wusste was", { award(null) },
+                        tr(R.string.nobody_knew), { award(null) },
                         Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "😶",
                     )
                     Gap(12.dp)
@@ -284,7 +218,7 @@ fun LetterBlitzGame(ctx: GameContext) {
             }
 
             LbPhase.END -> PartyWinnerScreen(
-                names, scores.toList(), "Pkt.", ctx.sfx, // number-neutral: PartyRanking has no singular form
+                names, scores.toList(), tr(R.string.pts), ctx.sfx, // number-neutral: PartyRanking has no singular form
                 onAgain = { ctx.sfx.play(Sound.GO); startGame(names) },
                 onExit = ctx.onExit,
             )

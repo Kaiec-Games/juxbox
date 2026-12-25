@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import android.content.Context
 import android.hardware.Sensor
@@ -72,9 +74,8 @@ import kotlin.math.abs
 
 @Composable
 fun CharadesGame(ctx: GameContext) = ForeheadGame(
-    ctx, title = "Stirnraten", emoji = "🤔", decks = CharadesDecks, prefKey = "charades",
-    intro = "Halte das Handy quer an deine Stirn, sodass die anderen den Begriff sehen. " +
-        "Sie erklären oder spielen ihn vor – du rätst!",
+    ctx, title = tr(R.string.g_charades), emoji = "🤔", decks = CharadesDecks, prefKey = "charades",
+    intro = tr(R.string.charades_intro),
 )
 
 private enum class HuPhase { SETUP, PLAY, RESULT }
@@ -123,7 +124,7 @@ internal fun ForeheadGame(
                     textAlign = TextAlign.Center,
                 )
                 Gap(16.dp)
-                PartyLabel("🃏 Deck", Modifier.fillMaxWidth())
+                PartyLabel(tr(R.string.deck), Modifier.fillMaxWidth())
                 Gap(6.dp)
                 FlowRow(
                     Modifier.fillMaxWidth(),
@@ -135,23 +136,23 @@ internal fun ForeheadGame(
                     }
                 }
                 Gap(14.dp)
-                PartyLabel("⏱ Rundenlänge", Modifier.fillMaxWidth())
+                PartyLabel(tr(R.string.round_length), Modifier.fillMaxWidth())
                 Gap(6.dp)
-                PartyPillRow(listOf(30, 60, 90), seconds, { "$it Sek." }, { seconds = it; ctx.sfx.play(Sound.TAP) }, color = Jux.Sky)
+                PartyPillRow(listOf(30, 60, 90), seconds, { tr(R.string.x_sec, it) }, { seconds = it; ctx.sfx.play(Sound.TAP) }, color = Jux.Sky)
                 Gap(16.dp)
                 com.kaiec.juxbox.ui.Card(Modifier.fillMaxWidth()) {
-                    Text("So geht's:", style = MaterialTheme.typography.titleMedium, color = Jux.Sun)
+                    Text(tr(R.string.how_to_colon), style = MaterialTheme.typography.titleMedium, color = Jux.Sun)
                     Gap(4.dp)
-                    Text("⬇️ Handy nach unten kippen = erraten ✅", style = MaterialTheme.typography.bodyLarge, color = Color.White)
-                    Text("⬆️ Handy nach oben kippen = passen ⏭", style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                    Text(tr(R.string.tilt_down), style = MaterialTheme.typography.bodyLarge, color = Color.White)
+                    Text(tr(R.string.tilt_up), style = MaterialTheme.typography.bodyLarge, color = Color.White)
                     Gap(6.dp)
                     Text(
-                        "Sensor spinnt? Tippe einfach auf die Bildschirmhälften – sie sind beschriftet.",
+                        tr(R.string.sensor_hint),
                         style = MaterialTheme.typography.bodyMedium, color = Jux.Muted,
                     )
                 }
                 Gap(20.dp)
-                ChunkyButton("Los geht's", ::startRound, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "📱", height = 60.dp)
+                ChunkyButton(tr(R.string.lets_go), ::startRound, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "📱", height = 60.dp)
                 Gap(16.dp)
             }
         }
@@ -176,11 +177,11 @@ internal fun ForeheadGame(
             Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(if (good >= 8) "🤩" else if (good > 0) "🎉" else "😅", fontSize = 56.sp, modifier = Modifier.scale(pop.value))
                 BigLabel(
-                    if (good == 1) "1 erraten!" else "$good erraten!",
+                    if (good == 1) tr(R.string.guessed_one) else tr(R.string.guessed_x, good),
                     Modifier.scale(pop.value), Jux.Mint, 44,
                 )
                 Text(
-                    "${results.size - good}× gepasst", color = Jux.Muted, style = MaterialTheme.typography.titleMedium,
+                    tr(R.string.passed_x, results.size - good), color = Jux.Muted, style = MaterialTheme.typography.titleMedium,
                 )
                 Gap(12.dp)
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -201,16 +202,16 @@ internal fun ForeheadGame(
                     }
                     if (results.isEmpty()) item {
                         Text(
-                            "Keine Begriffe gespielt.", color = Jux.Muted,
+                            tr(R.string.no_words_played), color = Jux.Muted,
                             style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(8.dp),
                         )
                     }
                 }
                 Gap(10.dp)
-                ChunkyButton("Nochmal", ::startRound, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🔁")
+                ChunkyButton(tr(R.string.again), ::startRound, Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "🔁")
                 Gap(6.dp)
                 ChunkyButton(
-                    "Deck wechseln", { phase = HuPhase.SETUP; ctx.sfx.play(Sound.TAP) },
+                    tr(R.string.change_deck), { phase = HuPhase.SETUP; ctx.sfx.play(Sound.TAP) },
                     Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🃏",
                 )
                 Gap(12.dp)
@@ -326,8 +327,8 @@ private fun ForeheadRound(
         onDone(results.toList())
     }
 
-    val passLabel = "⏭\nPassen"
-    val okLabel = "✅\nRichtig"
+    val passLabel = tr(R.string.pass_label)
+    val okLabel = tr(R.string.correct_label)
     Box(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Jux.Grape, Jux.Bg2, Jux.Pink.copy(alpha = 0.6f)))),
     ) {
@@ -354,12 +355,12 @@ private fun ForeheadRound(
                     when (countdown) {
                         4 -> {
                             Text("📱", fontSize = 64.sp)
-                            BigLabel("Ab an die Stirn!", color = Jux.Sun, size = 48)
+                            BigLabel(tr(R.string.to_forehead), color = Jux.Sun, size = 48)
                         }
                         in 1..3 -> BigLabel("$countdown", Modifier.scale(cdPop.value), Jux.Sun, 110)
                         else -> {
                             Text(
-                                if (timeLeft > 0) "⏱ $timeLeft" else "⏰ Zeit um!",
+                                if (timeLeft > 0) "⏱ $timeLeft" else tr(R.string.time_up_clock),
                                 color = if (timeLeft <= 5) Jux.Coral else Jux.Muted,
                                 style = MaterialTheme.typography.headlineSmall,
                             )
@@ -390,7 +391,7 @@ private fun ForeheadRound(
             )
             if (flash.value > 0.3f) {
                 Box(Modifier.landscape(flip).fillMaxSize(), contentAlignment = Alignment.Center) {
-                    BigLabel(if (lastOk) "Richtig! ✅" else "Passe ⏭", color = Color.White, size = 72)
+                    BigLabel(if (lastOk) tr(R.string.correct_big) else tr(R.string.pass_big), color = Color.White, size = 72)
                 }
             }
         }
@@ -400,11 +401,11 @@ private fun ForeheadRound(
         RoundButton(
             Icons.Rounded.Close, { if (armed) onCancel() else armed = true },
             Modifier.align(Alignment.TopEnd).topBarPadding().padding(10.dp),
-            color = if (armed) Jux.Coral else Color.Black.copy(alpha = 0.35f), size = 40.dp, contentDescription = "Runde abbrechen",
+            color = if (armed) Jux.Coral else Color.Black.copy(alpha = 0.35f), size = 40.dp, contentDescription = tr(R.string.cancel_round),
         )
         if (armed) {
             Text(
-                "Nochmal tippen = Runde abbrechen", color = Color.White, style = MaterialTheme.typography.labelLarge,
+                tr(R.string.tap_again_cancel), color = Color.White, style = MaterialTheme.typography.labelLarge,
                 modifier = Modifier.align(Alignment.TopEnd).topBarPadding().padding(top = 58.dp, end = 10.dp)
                     .background(Jux.Coral, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
             )

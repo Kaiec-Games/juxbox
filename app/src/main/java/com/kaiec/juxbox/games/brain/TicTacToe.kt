@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -97,7 +99,7 @@ private fun tttCpuMove(b: IntArray, level: Int): Int {
     else (0 until 9).filter { b[it] == 0 }.random()
 }
 
-private val LEVELS = listOf("😊 Leicht", "🤔 Mittel", "😈 Schwer")
+private val LEVELS get() = listOf(tr(R.string.easy_e), tr(R.string.medium_e), tr(R.string.hard_e))
 
 @Composable
 fun TicTacToeGame(ctx: GameContext) {
@@ -112,8 +114,8 @@ fun TicTacToeGame(ctx: GameContext) {
     var showResult by remember { mutableStateOf(false) }
 
     fun name(mark: Int) = when {
-        vsCpu && mark == 1 -> "Du"
-        vsCpu -> "Computer"
+        vsCpu && mark == 1 -> tr(R.string.you)
+        vsCpu -> tr(R.string.computer)
         else -> PlayerColors.name(mark - 1)
     }
 
@@ -156,7 +158,7 @@ fun TicTacToeGame(ctx: GameContext) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        GameScreen("Tic-Tac-Toe", ctx.onExit) {
+        GameScreen(tr(R.string.g_tictactoe), ctx.onExit) {
             Column(
                 Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -185,11 +187,11 @@ fun TicTacToeGame(ctx: GameContext) {
                     PlayerBadge(1, "${score[1]}", turn == 2 && winner == -1, label = if (vsCpu) "🤖" else "⭕ " + name(2))
                 }
                 val status = when {
-                    winner == 0 -> "Unentschieden! 🤝"
-                    winner > 0 -> if (vsCpu && winner == 2) "Der Computer gewinnt 🤖" else "${name(winner)} ${if (vsCpu) "gewinnst" else "gewinnt"}! 🎉"
-                    vsCpu && turn == 2 -> "🤖 überlegt …"
-                    vsCpu -> "Du bist dran! 👆"
-                    else -> "${name(turn)} ist dran ${if (turn == 1) "❌" else "⭕"}"
+                    winner == 0 -> tr(R.string.draw_hands)
+                    winner > 0 -> if (vsCpu && winner == 2) tr(R.string.computer_wins_bot) else if (vsCpu) tr(R.string.you_win_party) else tr(R.string.x_wins_party, name(winner))
+                    vsCpu && turn == 2 -> tr(R.string.bot_thinking_dots)
+                    vsCpu -> tr(R.string.your_turn_up)
+                    else -> tr(R.string.x_turn_mark, name(turn), if (turn == 1) "❌" else "⭕")
                 }
                 Text(
                     status, textAlign = TextAlign.Center, fontFamily = Display, fontSize = 28.sp,
@@ -214,10 +216,10 @@ fun TicTacToeGame(ctx: GameContext) {
         }
         if (showResult) {
             val title = when {
-                winner == 0 -> "Unentschieden!"
-                vsCpu && winner == 1 -> "Du gewinnst! 🎉"
-                vsCpu -> "Der Computer gewinnt! 🤖"
-                else -> "${name(winner)} gewinnt! 🎉"
+                winner == 0 -> tr(R.string.draw)
+                vsCpu && winner == 1 -> tr(R.string.you_win_party)
+                vsCpu -> tr(R.string.computer_wins_big)
+                else -> tr(R.string.x_wins_party, name(winner))
             }
             ResultOverlay(
                 title = title,
@@ -225,7 +227,7 @@ fun TicTacToeGame(ctx: GameContext) {
                 onAgain = ::newRound,
                 onExit = ctx.onExit,
                 sfx = ctx.sfx,
-                subtitle = if (vsCpu) "Spielstand · ${LEVELS[level]}" else "Spielstand",
+                subtitle = if (vsCpu) tr(R.string.standings_level, LEVELS[level]) else tr(R.string.standings),
                 confetti = winner != 0 && !(vsCpu && winner == 2),
                 scores = listOf(
                     PlayerColors[0] to "❌ ${score[0]}",

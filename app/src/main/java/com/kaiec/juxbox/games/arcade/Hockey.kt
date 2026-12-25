@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.foundation.Canvas
@@ -133,7 +135,7 @@ fun HockeyGame(ctx: GameContext) {
         if (!started && winner < 0) Countdown(ctx.sfx, onDone = { started = true }, mirrored = !vsAi)
         if (winner >= 0) {
             ResultOverlay(
-                if (vsAi) (if (winner == 0) "Du gewinnst!" else "Der Computer gewinnt") else "${PlayerColors.name(winner)} gewinnt!",
+                if (vsAi) (if (winner == 0) tr(R.string.you_win) else tr(R.string.computer_wins)) else tr(R.string.x_wins, PlayerColors.name(winner)),
                 PlayerColors[winner], onAgain = ::reset, onExit = ctx.onExit, sfx = ctx.sfx,
                 mirrored = !vsAi, confetti = !(vsAi && winner == 1),
                 subtitle = "$score0 : $score1",

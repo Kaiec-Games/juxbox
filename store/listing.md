@@ -1,6 +1,6 @@
 # Juxbox – Store-Eintrag (Google Play)
 
-Standardsprache: **Deutsch (de-DE)**. Die App ist nur auf Deutsch, deshalb gibt es keine englische Übersetzung des Eintrags.
+Standardsprache: **Deutsch (de-DE)**, Übersetzung: **Englisch (en-US)**, siehe unten.
 
 ## App-Name (max. 30)
 
@@ -8,11 +8,11 @@ Juxbox: Partyspiele & Duelle
 
 ## Kurzbeschreibung (max. 80)
 
-22 Spiele für ein Handy: Duelle, Knobeln und Partyspiele für 1 bis 20 Spieler
+23 Spiele für ein Handy: Duelle, Knobeln und Partyspiele für 1 bis 20 Spieler
 
 ## Vollständige Beschreibung (max. 4000)
 
-Ein Handy, viele Spieler, jede Menge Spaß! Juxbox bringt 22 Spiele auf dein Smartphone – für Duelle, bei denen alle gleichzeitig tippen, für kniffliges Knobeln und für Partyspiele, bei denen das Handy reihum geht.
+Ein Handy, viele Spieler, jede Menge Spaß! Juxbox bringt 23 Spiele auf dein Smartphone – für Duelle, bei denen alle gleichzeitig tippen, für kniffliges Knobeln und für Partyspiele, bei denen das Handy reihum geht.
 
 ⚡ ACTION – ALLE GLEICHZEITIG
 Der Bildschirm wird aufgeteilt, jeder bekommt sein eigenes Feld – bis zu 4 Spieler auf einem Handy.
@@ -22,6 +22,7 @@ Der Bildschirm wird aufgeteilt, jeder bekommt sein eigenes Feld – bis zu 4 Spi
 • Schlangen – Weich aus und schneid den anderen den Weg ab
 • Hamster hauen – Hau die Hamster, aber nicht die Bomben!
 • Flipper – Klassisch mit 3 Kugeln oder als Flipper-Duell
+• Taktfieber – Triff die Kacheln im Takt: allein, abwechselnd, als Duell oder Duett
 
 🧠 KNOBELN – ZU ZWEIT ODER ALLEIN
 • Tic-Tac-Toe und Viererreihe – gegen Freunde oder den Computer in drei Stufen
@@ -49,6 +50,57 @@ Der Bildschirm wird aufgeteilt, jeder bekommt sein eigenes Feld – bis zu 4 Spi
 • Spielernamen und Rekorde werden nur auf deinem Handy gespeichert
 
 Viel Spaß beim Spielen!
+
+## English (en-US)
+
+### App name (max. 30)
+
+Juxbox: Party Games & Duels
+
+### Short description (max. 80)
+
+23 games for one phone: duels, puzzles and party games for 1 to 20 players
+
+### Full description (max. 4000)
+
+One phone, many players, loads of fun! Juxbox brings 23 games to your phone – duels where everyone taps at the same time, tricky puzzles, and party games where the phone goes around.
+
+⚡ ACTION – EVERYONE AT ONCE
+The screen is split and everyone gets their own zone – up to 4 players on one phone.
+• Reaction – Who hits first when it turns green?
+• Tug of War – Tap, tap, tap!
+• Air Hockey – The fast puck duel, also against the computer
+• Snakes – Dodge and cut the others off
+• Whack a Hamster – Whack the hamsters, but not the bombs!
+• Pinball – Classic with 3 balls or as a pinball duel
+• On the Beat – Hit the tiles in time: alone, taking turns, as a duel or a duet
+
+🧠 PUZZLES – TOGETHER OR ALONE
+• Tic-Tac-Toe and Four in a Row – against friends or the computer, with three levels
+• Pair Hunt – Find the pairs
+• Color Sequence – Remember the order
+• Math Duel – Who's the fastest at math?
+• Color Chaos – Does the word match the color?
+
+🎉 PARTY – FOR 2 TO 20 PEOPLE
+• Imposter – Everyone knows the secret word, except one
+• Werewolf – The app guides the narrator and can read the texts aloud
+• Bomb – Quick, say a word, and pass it on!
+• Forehead Guessing and Who Am I? – Phone on your forehead, the others explain
+• Draw & Guess – One draws, everyone guesses
+• Truth or Dare – in the levels Kids and Teens
+• Never Have I Ever … – without drinking rules
+• Letter Rush – Who thinks of a word first?
+• Finger Pick – All fingers on the phone: who goes first?
+
+✅ WHY JUXBOX
+• Completely offline – no internet needed, perfect for the car, the train and vacations
+• No ads, no in-app purchases
+• No sign-up and no data collection
+• All content is written for kids and teens
+• Player names and records are only stored on your phone
+
+Have fun playing!
 
 ## Store-Einstellungen
 

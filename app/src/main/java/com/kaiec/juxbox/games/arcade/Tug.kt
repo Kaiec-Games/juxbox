@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -108,9 +110,9 @@ fun TugGame(ctx: GameContext) {
         if (!started && winner < 0) Countdown(ctx.sfx, onDone = { started = true })
         if (winner >= 0) {
             ResultOverlay(
-                "${PlayerColors.name(winner)} gewinnt!", PlayerColors[winner],
+                tr(R.string.x_wins, PlayerColors.name(winner)), PlayerColors[winner],
                 onAgain = ::reset, onExit = ctx.onExit, sfx = ctx.sfx, mirrored = true,
-                subtitle = "${PlayerColors.name(0)}: $taps0 Tipps · ${PlayerColors.name(1)}: $taps1 Tipps",
+                subtitle = tr(R.string.tug_taps, PlayerColors.name(0), taps0, PlayerColors.name(1), taps1),
             )
         }
     }
@@ -130,7 +132,7 @@ private fun TugHalf(p: Int, modifier: Modifier, taps: Int, bump: Int, onTap: () 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text("💪", fontSize = 56.sp, modifier = Modifier.scale(s))
-            BigLabel("TIPP!", color = Color.White, size = 40)
+            BigLabel(tr(R.string.tap_big), color = Color.White, size = 40)
         }
         Text(
             "$taps", color = Color.White.copy(alpha = 0.85f),

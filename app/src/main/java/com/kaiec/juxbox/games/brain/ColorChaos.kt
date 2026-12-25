@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.barsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -54,7 +56,7 @@ private const val CHAOS_TARGET = 7
 private const val CHAOS_SOLO_MS = 60_000L
 private const val CARD_MS = 1600
 
-private val CHAOS_WORDS = listOf("ROT", "BLAU", "GRÜN", "GELB", "LILA")
+private val CHAOS_WORDS get() = listOf(tr(R.string.word_red), tr(R.string.word_blue), tr(R.string.word_green), tr(R.string.word_yellow), tr(R.string.word_purple))
 private val CHAOS_INKS = listOf(
     Color(0xFFFF3B3B), Color(0xFF3A86FF), Color(0xFF2ED47A), Color(0xFFFFD60A), Color(0xFFB15EFF),
 )
@@ -65,7 +67,7 @@ private class ChaosCard(val id: Int, val word: Int, val ink: Int) {
 
 private fun makeCard(id: Int, prev: ChaosCard?): ChaosCard {
     while (true) {
-        val word = Random.nextInt(CHAOS_WORDS.size)
+        val word = Random.nextInt(CHAOS_INKS.size)
         val ink = if (Random.nextFloat() < 0.4f) word
         else (CHAOS_INKS.indices - word).random()
         if (prev != null && prev.word == word && prev.ink == ink) continue
@@ -187,12 +189,12 @@ private fun ChaosRound(ctx: GameContext, restart: () -> Unit) {
         if (phase == ZonePhase.OVER) {
             if (solo) {
                 ResultOverlay(
-                    title = if (newRecord) "Neuer Rekord! 🏆" else "Zeit um! ⏰",
+                    title = if (newRecord) tr(R.string.new_record_cup) else tr(R.string.time_up),
                     color = if (newRecord) Jux.Sun else Jux.Grape,
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "${scores[0]} Punkte in 60 Sekunden 🌈" + if (!newRecord) "\nRekord: $best" else "",
+                    subtitle = tr(R.string.score_60_colors, scores[0]) + if (!newRecord) tr(R.string.nl_record, best) else "",
                     confetti = newRecord || scores[0] > 0,
                 )
             } else {
@@ -204,7 +206,7 @@ private fun ChaosRound(ctx: GameContext, restart: () -> Unit) {
                     onAgain = restart,
                     onExit = ctx.onExit,
                     sfx = ctx.sfx,
-                    subtitle = "Nicht reinlegen lassen! 🌈",
+                    subtitle = tr(R.string.colors_sub),
                     mirrored = players >= 2,
                     scores = scoreEntries(scores),
                 )
@@ -238,7 +240,7 @@ private fun ChaosZone(
             .background(Brush.verticalGradient(listOf(c.copy(alpha = 0.32f), Jux.Surface)))
             .padding(horizontal = if (compact) 10.dp else 16.dp, vertical = 10.dp),
     ) {
-        val wordSize = minOf(maxWidth.value / 3.6f, maxHeight.value / 5.5f, 84f).sp
+        val wordSize = minOf(maxWidth.value / (CHAOS_WORDS.maxOf { it.length } * 0.72f).coerceAtLeast(3.6f), maxHeight.value / 5.5f, 84f).sp
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 if (solo) {
@@ -272,9 +274,9 @@ private fun ChaosZone(
                             modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value },
                         )
                         val note = when {
-                            resolvedBy == player -> if (solo) "✅ +1" else "✅ +1 – du warst am schnellsten!"
-                            resolvedBy >= 0 -> "⚡ ${PlayerColors.name(resolvedBy)} war schneller!"
-                            locked -> "❌ Passt nicht! −1"
+                            resolvedBy == player -> if (solo) "✅ +1" else tr(R.string.colors_fastest)
+                            resolvedBy >= 0 -> tr(R.string.x_was_faster_bolt, PlayerColors.name(resolvedBy))
+                            locked -> tr(R.string.no_match)
                             else -> null
                         }
                         Text(
@@ -305,7 +307,7 @@ private fun ChaosZone(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    if (locked) "🔒" else "PASST! 👍",
+                    if (locked) "🔒" else tr(R.string.match_button),
                     color = if (locked) Jux.Faint else textOn(c), fontFamily = Display,
                     fontSize = if (compact) 26.sp else 38.sp, maxLines = 1,
                 )

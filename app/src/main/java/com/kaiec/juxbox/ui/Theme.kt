@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.ui
 
+import com.kaiec.juxbox.core.tr
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -40,7 +41,7 @@ object Jux {
     val go = Brush.linearGradient(listOf(Mint, Sky))
 }
 
-/** Fixed colours for player 1-4 (and more for party tools). Used everywhere so "Rot" is always player 1. */
+/** Fixed colours for player 1-4 (and more for party tools). Used everywhere so red is always player 1. */
 object PlayerColors {
     val all = listOf(
         Color(0xFFFF4D6D), // rot
@@ -52,9 +53,9 @@ object PlayerColors {
         Color(0xFF2EE6F5), // türkis
         Color(0xFFFF6EC7), // pink
     )
-    val names = listOf("Rot", "Blau", "Grün", "Gelb", "Lila", "Orange", "Türkis", "Pink")
+    val names = listOf(R.string.red, R.string.blue, R.string.green, R.string.yellow, R.string.purple, R.string.orange, R.string.turquoise, R.string.pink)
     operator fun get(i: Int) = all[i % all.size]
-    fun name(i: Int) = names[i % names.size]
+    fun name(i: Int) = tr(names[i % names.size])
 }
 
 /** Darker shade used for the "3D" bottom edge of chunky buttons and tiles. */

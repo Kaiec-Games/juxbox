@@ -11,7 +11,7 @@ const val LANES = 4
 const val MAX_HEARTS = 3
 
 enum class Level(
-    val label: String, val emoji: String,
+    val emoji: String,
     /** Speed of the music, and seconds a tile is visible before it is due. */
     val tempo: Double, val ahead: Double,
     /** Notes closer together than this share a tile. */
@@ -19,12 +19,12 @@ enum class Level(
     /** Width of the "perfect" window to either side; "good" is twice as wide. */
     val perfect: Double,
 ) {
-    EASY("Leicht", "🐢", 0.9, 1.9, 0.36, 0.085),
-    NORMAL("Normal", "🐇", 1.0, 1.5, 0.185, 0.065),
-    HARD("Schnell", "🐆", 1.15, 1.15, 0.12, 0.05),
+    EASY("🐢", 0.9, 1.9, 0.36, 0.085),
+    NORMAL("🐇", 1.0, 1.5, 0.185, 0.065),
+    HARD("🐆", 1.15, 1.15, 0.12, 0.05),
 }
 
-enum class Grade(val points: Int, val label: String) { PERFECT(3, "Perfekt!"), GOOD(2, "Gut"), OK(1, "Okay") }
+enum class Grade(val points: Int) { PERFECT(3), GOOD(2), OK(1) }
 
 enum class TileState { OPEN, HELD, HIT, MISSED, SKIPPED }
 

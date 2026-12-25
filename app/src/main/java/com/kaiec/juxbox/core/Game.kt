@@ -1,12 +1,16 @@
 package com.kaiec.juxbox.core
 
+import com.kaiec.juxbox.R
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-enum class Category(val label: String, val emoji: String) {
-    DUEL("Action", "⚡"),
-    BRAIN("Knobeln", "🧠"),
-    PARTY("Party", "🎉"),
+enum class Category(@StringRes private val labelId: Int, val emoji: String) {
+    DUEL(R.string.cat_action, "⚡"),
+    BRAIN(R.string.cat_brain, "🧠"),
+    PARTY(R.string.cat_party, "🎉");
+
+    val label get() = tr(labelId)
 }
 
 /**
@@ -27,9 +31,9 @@ class GameContext(
 
 class GameInfo(
     val id: String,
-    val title: String,
+    @StringRes private val titleId: Int,
     val emoji: String,
-    val tagline: String,
+    @StringRes private val taglineId: Int,
     val category: Category,
     val color: Color,
     /** Allowed player counts for the picker in the start sheet, or null if the game sets up players itself. */
@@ -37,8 +41,12 @@ class GameInfo(
     /** Short label for the tile, e.g. "2–4" or "3+". */
     val playersLabel: String,
     /** How-to-play text shown in the start sheet (2-5 short sentences). */
-    val howTo: String,
+    @StringRes private val howToId: Int,
     /** Label for "1 player" in the picker when 1 means "against the computer". */
     val soloLabel: String? = null,
     val content: @Composable (GameContext) -> Unit,
-)
+) {
+    val title get() = tr(titleId)
+    val tagline get() = tr(taglineId)
+    val howTo get() = tr(howToId)
+}

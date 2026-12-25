@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.ui
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,7 +56,7 @@ fun PlayerNamesSetup(
     min: Int,
     max: Int,
     onStart: (List<String>) -> Unit,
-    startLabel: String = "Los geht's",
+    startLabel: String = tr(R.string.lets_go),
     extra: @Composable ColumnScope.(count: Int) -> Unit = {},
 ) {
     val names = remember {
@@ -67,8 +69,8 @@ fun PlayerNamesSetup(
     val valid = names.map { it.trim() }.filter { it.isNotEmpty() }
     val focus = LocalFocusManager.current
     Column(Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp)) {
-        Text("Wer spielt mit?", style = MaterialTheme.typography.titleLarge)
-        Text("Mindestens $min Spieler", color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
+        Text(tr(R.string.who_plays), style = MaterialTheme.typography.titleLarge)
+        Text(tr(R.string.min_players, min), color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
         Gap(10.dp)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             itemsIndexed(names) { i, name ->
@@ -83,7 +85,7 @@ fun PlayerNamesSetup(
                     ) { Text("${i + 1}", color = Color.White, style = MaterialTheme.typography.labelLarge) }
                     Spacer(Modifier.width(12.dp))
                     Box(Modifier.weight(1f).padding(vertical = 10.dp)) {
-                        if (name.isEmpty()) Text("Spieler ${i + 1}", color = Jux.Faint, style = MaterialTheme.typography.titleMedium)
+                        if (name.isEmpty()) Text(tr(R.string.player_x, i + 1), color = Jux.Faint, style = MaterialTheme.typography.titleMedium)
                         BasicTextField(
                             name, { names[i] = it.take(16) },
                             singleLine = true,
@@ -102,7 +104,7 @@ fun PlayerNamesSetup(
                     }
                     if (names.size > min) {
                         Icon(
-                            Icons.Rounded.Close, "Entfernen", tint = Jux.Muted,
+                            Icons.Rounded.Close, tr(R.string.remove), tint = Jux.Muted,
                             modifier = Modifier.size(32.dp).clip(CircleShape).bouncyClick { names.removeAt(i) }.padding(4.dp),
                         )
                     }
@@ -116,14 +118,14 @@ fun PlayerNamesSetup(
                 ) {
                     Icon(Icons.Rounded.Add, null, tint = Jux.Sun)
                     Spacer(Modifier.width(6.dp))
-                    Text("Spieler hinzufügen", color = Jux.Sun, style = MaterialTheme.typography.labelLarge)
+                    Text(tr(R.string.add_player), color = Jux.Sun, style = MaterialTheme.typography.labelLarge)
                 }
             }
             item(key = "extra") { Column { extra(valid.size) } }
         }
         Gap(10.dp)
         ChunkyButton(
-            if (valid.size < min) "Noch ${min - valid.size} Spieler eintragen" else startLabel,
+            if (valid.size < min) tr(R.string.players_missing, min - valid.size) else startLabel,
             {
                 prefs.playerNames = valid
                 onStart(valid)
@@ -143,8 +145,8 @@ fun PassScreen(
     name: String,
     color: Color,
     onReady: () -> Unit,
-    hint: String = "Gib das Handy an",
-    button: String = "Ich bin's – aufdecken",
+    hint: String = tr(R.string.pass_phone_to),
+    button: String = tr(R.string.its_me),
 ) {
     Column(
         Modifier.fillMaxSize().padding(24.dp),

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.ui
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -71,7 +73,7 @@ fun Countdown(sfx: Sfx, onDone: () -> Unit, mirrored: Boolean = true, from: Int 
         onDone()
     }
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).blockTouches()) {
-        val label = if (n == 0) "LOS!" else "$n"
+        val label = if (n == 0) tr(R.string.go_big) else "$n"
         val color = listOf(Jux.Mint, Jux.Coral, Jux.Orange, Jux.Sun)[n.coerceIn(0, 3)]
         if (mirrored) {
             BigLabel(label, Modifier.align(Alignment.Center).padding(bottom = 260.dp).rotate(180f).scale(scale.value), color, 90)
@@ -131,8 +133,8 @@ fun ResultOverlay(
     mirrored: Boolean = false,
     confetti: Boolean = true,
     scores: List<Pair<Color, String>> = emptyList(),
-    againLabel: String = "Nochmal",
-    exitLabel: String = "Beenden",
+    againLabel: String = tr(R.string.again),
+    exitLabel: String = tr(R.string.quit),
     exitEmoji: String = "🏠",
 ) {
     val pop = remember { Animatable(0.3f) }

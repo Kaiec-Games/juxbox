@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.foundation.Canvas
@@ -204,7 +206,7 @@ fun SnakesGame(ctx: GameContext) {
 
         if (phase == SPhase.COUNTDOWN) Countdown(ctx.sfx, onDone = { phase = SPhase.RUN })
         if (phase == SPhase.ROUND_END) {
-            val label = if (roundWinner >= 0) "Punkt für ${PlayerColors.name(roundWinner)}!" else "Unentschieden!"
+            val label = if (roundWinner >= 0) tr(R.string.point_for, PlayerColors.name(roundWinner)) else tr(R.string.draw)
             val color = if (roundWinner >= 0) PlayerColors[roundWinner] else Color.White
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
                 BigLabel(label, Modifier.align(Alignment.Center).padding(bottom = 200.dp).rotate(180f), color, 36)
@@ -214,7 +216,7 @@ fun SnakesGame(ctx: GameContext) {
         if (phase == SPhase.OVER) {
             val w = scores.indices.maxBy { scores[it] }
             ResultOverlay(
-                "${PlayerColors.name(w)} gewinnt!", PlayerColors[w],
+                tr(R.string.x_wins, PlayerColors.name(w)), PlayerColors[w],
                 onAgain = { for (i in scores.indices) scores[i] = 0; newRound() },
                 onExit = ctx.onExit, sfx = ctx.sfx, mirrored = n >= 2,
                 scores = scores.mapIndexed { i, s -> PlayerColors[i] to "$s" },

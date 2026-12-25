@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import android.os.SystemClock
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -115,7 +117,7 @@ fun BombGame(ctx: GameContext) {
     if (state == BombState.RUNNING) PartyKeepScreenOn()
     val bg = lerp(Jux.Bg, BoomRed, flash.value * 0.85f)
     GameScreen(
-        "Bombe", ctx.onExit,
+        tr(R.string.g_bomb), ctx.onExit,
         modifier = Modifier.offset { IntOffset((shake.value * 22.dp.toPx()).toInt(), (shake.value * 10.dp.toPx()).toInt()) },
         background = SolidColor(bg),
     ) {
@@ -128,22 +130,21 @@ fun BombGame(ctx: GameContext) {
                     Gap(30.dp)
                     Text("💣", fontSize = 120.sp)
                     Gap(8.dp)
-                    BigLabel("Bereit?", color = Jux.Orange, size = 48)
+                    BigLabel(tr(R.string.ready), color = Jux.Orange, size = 48)
                     Gap(12.dp)
                     com.kaiec.juxbox.ui.Card(Modifier.fillMaxWidth()) {
                         Text(
-                            "Setzt euch in einen Kreis. Wer das Handy hat, nennt einen passenden Begriff " +
-                                "und gibt es schnell weiter. 👉",
+                            tr(R.string.bomb_intro_1),
                             style = MaterialTheme.typography.bodyLarge, color = Color.White,
                         )
                         Gap(8.dp)
                         Text(
-                            "Keiner weiß, wann die Bombe hochgeht … Wer sie dann hält, verliert die Runde! 💥",
+                            tr(R.string.bomb_intro_2),
                             style = MaterialTheme.typography.bodyMedium, color = Jux.Muted,
                         )
                     }
                     Box(Modifier.weight(1f))
-                    ChunkyButton("Bombe zünden", ::start, Modifier.fillMaxWidth(), color = Jux.Orange, emoji = "🔥", height = 64.dp)
+                    ChunkyButton(tr(R.string.bomb_light), ::start, Modifier.fillMaxWidth(), color = Jux.Orange, emoji = "🔥", height = 64.dp)
                     Gap(20.dp)
                 }
 
@@ -163,12 +164,12 @@ fun BombGame(ctx: GameContext) {
                         )
                     }
                     Text(
-                        "Begriff sagen und schnell weitergeben! 👉",
+                        tr(R.string.bomb_pass),
                         color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                     )
                     Gap(14.dp)
                     ChunkyButton(
-                        "Neue Kategorie", {
+                        tr(R.string.new_category), {
                             category = deck.next()
                             catKey++
                             ctx.sfx.play(Sound.FLIP)
@@ -182,22 +183,22 @@ fun BombGame(ctx: GameContext) {
                 BombState.BOOM -> {
                     Gap(20.dp)
                     Text("💥", fontSize = 140.sp, modifier = Modifier.scale(1f + flash.value * 0.4f))
-                    BigLabel("BUMM!", color = BoomRed.takeIf { flash.value < 0.3f } ?: Color.White, size = 72)
+                    BigLabel(tr(R.string.boom), color = BoomRed.takeIf { flash.value < 0.3f } ?: Color.White, size = 72)
                     Gap(8.dp)
-                    BigLabel("Wer hält die Bombe?", color = Jux.Sun, size = 30)
+                    BigLabel(tr(R.string.bomb_who), color = Jux.Sun, size = 30)
                     Gap(10.dp)
                     Text(
-                        "Du hast diese Runde verloren! 😵\nDie Kategorie war: $category",
+                        tr(R.string.bomb_lost, category),
                         color = Jux.Muted, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                     )
                     Box(Modifier.weight(1f))
                     ChunkyButton(
-                        "Nächste Runde", { scope.launch { flash.snapTo(0f) }; start() },
+                        tr(R.string.next_round), { scope.launch { flash.snapTo(0f) }; start() },
                         Modifier.fillMaxWidth(), color = Jux.Orange, emoji = "💣", height = 64.dp, enabled = canNext,
                     )
                     Gap(8.dp)
                     // locked too: it sits exactly where "Neue Kategorie" was when the bomb went off
-                    ChunkyButton("Beenden", ctx.onExit, Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏠", enabled = canNext)
+                    ChunkyButton(tr(R.string.quit), ctx.onExit, Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏠", enabled = canNext)
                     Gap(20.dp)
                 }
             }

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.ui
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -90,10 +92,10 @@ fun HomeScreen(
                 Column(Modifier.topBarPadding().padding(top = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Logo(Modifier.weight(1f))
-                        RoundButton(Icons.Rounded.Settings, { settings = true }, contentDescription = "Einstellungen")
+                        RoundButton(Icons.Rounded.Settings, { settings = true }, contentDescription = tr(R.string.settings))
                     }
                     Text(
-                        "${Games.size} Spiele für ein Handy · ohne Internet",
+                        tr(R.string.home_sub, Games.size),
                         color = Jux.Muted, style = MaterialTheme.typography.bodyMedium,
                     )
                     Gap(14.dp)
@@ -101,7 +103,7 @@ fun HomeScreen(
                         Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Pill("Alle", cat == null, { filter = null })
+                        Pill(tr(R.string.all), cat == null, { filter = null })
                         for (c in Category.entries) {
                             Pill("${c.emoji} ${c.label}", cat == c, { filter = c.name })
                         }
@@ -216,16 +218,16 @@ private fun StartSheet(g: GameInfo, prefs: Prefs, onDismiss: () -> Unit, onStart
                         style = MaterialTheme.typography.headlineMedium.copy(color = Color.White),
                         autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = MaterialTheme.typography.headlineMedium.fontSize),
                     )
-                    Text("${g.category.emoji} ${g.category.label} · ${g.playersLabel} Spieler", color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
+                    Text(tr(R.string.sheet_sub, g.category.emoji, g.category.label, g.playersLabel), color = Jux.Muted, style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Gap(16.dp)
-            Text("So geht's", style = MaterialTheme.typography.titleMedium, color = g.color)
+            Text(tr(R.string.how_to), style = MaterialTheme.typography.titleMedium, color = g.color)
             Gap(4.dp)
             Text(g.howTo, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.9f))
             if (range != null && range.first != range.last) {
                 Gap(18.dp)
-                Text("Wie viele spielen?", style = MaterialTheme.typography.titleMedium, color = g.color)
+                Text(tr(R.string.how_many), style = MaterialTheme.typography.titleMedium, color = g.color)
                 Gap(8.dp)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (i in range) {
@@ -235,7 +237,7 @@ private fun StartSheet(g: GameInfo, prefs: Prefs, onDismiss: () -> Unit, onStart
             }
             Gap(22.dp)
             ChunkyButton(
-                "Spielen", {
+                tr(R.string.play), {
                     if (range != null) prefs.setLastPlayers(g.id, n)
                     prefs.markPlayed(g.id)
                     onStart(n)
@@ -260,10 +262,10 @@ private fun SettingsSheet(prefs: Prefs, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Jux.Surface) {
         HideSystemBarsInDialog()
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
-            Text("Einstellungen", style = MaterialTheme.typography.headlineMedium)
+            Text(tr(R.string.settings), style = MaterialTheme.typography.headlineMedium)
             Gap(12.dp)
-            SettingRow("🔊", "Töne", prefs.sound, { prefs.sound = it })
-            SettingRow("📳", "Vibration", prefs.vibration, { prefs.vibration = it })
+            SettingRow("🔊", tr(R.string.sounds), prefs.sound, { prefs.sound = it })
+            SettingRow("📳", tr(R.string.vibration), prefs.vibration, { prefs.vibration = it })
             Row(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).bouncyClick { licenses = true }
                     .padding(vertical = 10.dp),
@@ -271,7 +273,7 @@ private fun SettingsSheet(prefs: Prefs, onDismiss: () -> Unit) {
             ) {
                 Text("📜", fontSize = 24.sp)
                 Spacer(Modifier.width(12.dp))
-                Text("Lizenzen", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr(R.string.licenses), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text("›", style = MaterialTheme.typography.headlineSmall, color = Jux.Muted)
             }
             Row(
@@ -282,13 +284,12 @@ private fun SettingsSheet(prefs: Prefs, onDismiss: () -> Unit) {
             ) {
                 Text("🔒", fontSize = 24.sp)
                 Spacer(Modifier.width(12.dp))
-                Text("Datenschutz", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(tr(R.string.privacy), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text("↗", style = MaterialTheme.typography.titleLarge, color = Jux.Muted)
             }
             Gap(16.dp)
             Text(
-                "Juxbox braucht kein Internet, sammelt keine Daten und zeigt keine Werbung. " +
-                    "Spielernamen werden nur auf diesem Handy gespeichert.\n\nJuxbox $version",
+                tr(R.string.about_text, version),
                 color = Jux.Muted, style = MaterialTheme.typography.bodyMedium,
             )
         }

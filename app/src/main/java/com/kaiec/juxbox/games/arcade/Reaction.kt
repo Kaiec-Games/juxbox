@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.animation.animateColorAsState
@@ -105,7 +107,7 @@ fun ReactionGame(ctx: GameContext) {
         delay(3000)
         if (st.phase == RPhase.GO) { // nobody pressed
             st.phase = RPhase.RESULT
-            for (i in 0 until n) st.messages[i] = "Zu langsam! 🐌"
+            for (i in 0 until n) st.messages[i] = tr(R.string.too_slow)
             delay(1300)
             st.nextRound()
         }
@@ -117,7 +119,7 @@ fun ReactionGame(ctx: GameContext) {
                 if (st.locked[p]) return
                 st.locked[p] = true
                 if (!solo) st.scores[p] = maxOf(0, st.scores[p] - 1)
-                st.messages[p] = if (solo) "Zu früh! 🙈" else "Zu früh! −1"
+                st.messages[p] = if (solo) tr(R.string.too_early) else tr(R.string.too_early_minus)
                 ctx.sfx.play(Sound.BAD); ctx.sfx.buzz(120)
                 if (solo || st.locked.all { it }) {
                     // everyone jumped the gun → restart this round
@@ -138,7 +140,7 @@ fun ReactionGame(ctx: GameContext) {
                     st.messages[0] = "$ms ms"
                 } else {
                     st.scores[p]++
-                    for (i in 0 until n) st.messages[i] = if (i == p) "+1  ⚡ $ms ms" else "${PlayerColors.name(p)} war schneller"
+                    for (i in 0 until n) st.messages[i] = if (i == p) "+1  ⚡ $ms ms" else tr(R.string.x_was_faster, PlayerColors.name(p))
                 }
             }
             else -> {}
@@ -175,13 +177,13 @@ fun ReactionGame(ctx: GameContext) {
                 val best = ctx.prefs.getInt("best_reaction_ms", avg)
                 ResultOverlay(
                     "Ø $avg ms", Jux.Mint, onAgain = st::reset, onExit = ctx.onExit, sfx = ctx.sfx,
-                    subtitle = rating(avg) + "\nBestwert: $best ms",
+                    subtitle = rating(avg) + tr(R.string.best_ms, best),
                     scores = st.times.map { Jux.Muted to "$it" },
                 )
             } else {
                 val w = st.scores.indices.maxBy { st.scores[it] }
                 ResultOverlay(
-                    "${PlayerColors.name(w)} gewinnt!", PlayerColors[w], onAgain = st::reset, onExit = ctx.onExit,
+                    tr(R.string.x_wins, PlayerColors.name(w)), PlayerColors[w], onAgain = st::reset, onExit = ctx.onExit,
                     sfx = ctx.sfx, mirrored = n >= 2,
                     scores = st.scores.mapIndexed { i, s -> PlayerColors[i] to "$s" },
                 )
@@ -191,11 +193,11 @@ fun ReactionGame(ctx: GameContext) {
 }
 
 private fun rating(ms: Int) = when {
-    ms < 220 -> "Blitzschnell wie ein Gepard! 🐆"
-    ms < 280 -> "Super Reflexe! ⚡"
-    ms < 350 -> "Ganz schön flott! 🐇"
-    ms < 450 -> "Nicht schlecht! 🐢💨"
-    else -> "Übung macht den Meister 🐌"
+    ms < 220 -> tr(R.string.react_1)
+    ms < 280 -> tr(R.string.react_2)
+    ms < 350 -> tr(R.string.react_3)
+    ms < 450 -> tr(R.string.react_4)
+    else -> tr(R.string.react_5)
 }
 
 @Composable
@@ -211,8 +213,8 @@ private fun ReactionZone(st: ReactionState, p: Int, solo: Boolean, onTap: () -> 
     val msg = st.messages[p]
     val main = when {
         msg != null -> msg
-        st.phase == RPhase.GO -> "JETZT!"
-        st.phase == RPhase.WAIT || st.phase == RPhase.DECOY -> "Warte auf Grün …"
+        st.phase == RPhase.GO -> tr(R.string.now)
+        st.phase == RPhase.WAIT || st.phase == RPhase.DECOY -> tr(R.string.wait_green)
         else -> ""
     }
     Box(
@@ -224,7 +226,7 @@ private fun ReactionZone(st: ReactionState, p: Int, solo: Boolean, onTap: () -> 
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
             if (solo) {
-                Text("Versuch ${minOf(st.times.size + 1, SOLO_TRIES)}/$SOLO_TRIES", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(tr(R.string.try_x_of, minOf(st.times.size + 1, SOLO_TRIES), SOLO_TRIES), style = MaterialTheme.typography.titleMedium, color = Color.White)
             } else {
                 ScoreChip(p, st.scores[p], active = true)
                 Text("/ $TARGET", color = Color.White.copy(alpha = 0.7f), style = MaterialTheme.typography.titleMedium)
@@ -233,8 +235,8 @@ private fun ReactionZone(st: ReactionState, p: Int, solo: Boolean, onTap: () -> 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 when {
-                    msg?.startsWith("Zu früh") == true -> "🙈"
-                    msg?.startsWith("Zu langsam") == true -> "🐌"
+                    msg == tr(R.string.too_early) || msg == tr(R.string.too_early_minus) -> "🙈"
+                    msg == tr(R.string.too_slow) -> "🐌"
                     else -> when (st.phase) {
                     RPhase.GO -> "👆"
                     RPhase.DECOY -> "🤨"

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -114,15 +116,15 @@ fun SketchGame(ctx: GameContext) {
         beginTurn()
     }
 
-    GameScreen("Malen & Raten", ctx.onExit) {
+    GameScreen(tr(R.string.g_sketch), ctx.onExit) {
         when (phase) {
             SkPhase.SETUP -> PlayerNamesSetup(ctx.prefs, min = 3, max = 12, onStart = { ctx.sfx.play(Sound.GO); startGame(it) })
 
             SkPhase.PASS -> PassScreen(
                 names[drawer], PlayerColors[drawer],
                 onReady = { ctx.sfx.play(Sound.POP); phase = SkPhase.SECRET },
-                hint = "Du malst! Gib das Handy an",
-                button = "Ich male – Begriff zeigen",
+                hint = tr(R.string.sketch_you_draw),
+                button = tr(R.string.sketch_show),
             )
 
             SkPhase.SECRET -> Column(
@@ -131,7 +133,7 @@ fun SketchGame(ctx: GameContext) {
             ) {
                 Gap(20.dp)
                 Text("🤫", fontSize = 56.sp)
-                Text("Psst, ${names[drawer]}! Dein Begriff:", color = Jux.Muted, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+                Text(tr(R.string.sketch_psst, names[drawer]), color = Jux.Muted, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
                 Gap(14.dp)
                 Box(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Jux.Surface2).padding(vertical = 34.dp, horizontal = 16.dp),
@@ -139,13 +141,13 @@ fun SketchGame(ctx: GameContext) {
                 ) { BigLabel(term, color = Jux.Sun, size = if (term.length > 12) 40 else 54) }
                 Gap(14.dp)
                 Text(
-                    "Male ihn – ohne Buchstaben oder Zahlen! Du hast $SKETCH_SECONDS Sekunden.",
+                    tr(R.string.sketch_rules, SKETCH_SECONDS),
                     color = Color.White, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
                 )
                 Box(Modifier.weight(1f))
                 if (!swapUsed) {
                     ChunkyButton(
-                        "Anderer Begriff (1×)", {
+                        tr(R.string.sketch_swap), {
                             term = deck.next()
                             swapUsed = true
                             ctx.sfx.play(Sound.FLIP)
@@ -155,7 +157,7 @@ fun SketchGame(ctx: GameContext) {
                     Gap(8.dp)
                 }
                 ChunkyButton(
-                    "Los, malen!", { ctx.sfx.play(Sound.GO); ctx.sfx.buzz(40); phase = SkPhase.DRAW },
+                    tr(R.string.sketch_go), { ctx.sfx.play(Sound.GO); ctx.sfx.buzz(40); phase = SkPhase.DRAW },
                     Modifier.fillMaxWidth(), color = Jux.Mint, emoji = "✏️", height = 60.dp,
                 )
                 Gap(16.dp)
@@ -196,28 +198,28 @@ fun SketchGame(ctx: GameContext) {
                     Gap(6.dp)
                     BigLabel(
                         when (end) {
-                            SkEnd.GUESSED -> "Richtig! 🎉"
-                            SkEnd.GAVE_UP -> "Aufgegeben 🏳️"
-                            SkEnd.TIME -> "Zeit um! ⏰"
+                            SkEnd.GUESSED -> tr(R.string.correct_party)
+                            SkEnd.GAVE_UP -> tr(R.string.gave_up)
+                            SkEnd.TIME -> tr(R.string.time_up)
                         },
                         Modifier.scale(pop.value), if (end == SkEnd.GUESSED) Jux.Mint else Jux.Coral, 40,
                     )
-                    Text("Der Begriff war:", color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
+                    Text(tr(R.string.word_was), color = Jux.Muted, style = MaterialTheme.typography.titleMedium)
                     BigLabel(term, Modifier.scale(pop.value), Jux.Sun, if (term.length > 12) 36 else 46)
                     if (end == SkEnd.GUESSED && guesser >= 0) {
                         Gap(4.dp)
                         Text(
-                            "+1 für ${names[guesser]} und ${names[drawer]}",
+                            tr(R.string.plus_one_for, names[guesser], names[drawer]),
                             color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
                         )
                     }
                     Gap(12.dp)
-                    PartyLabel("🏆 Punktestand", Modifier.fillMaxWidth())
+                    PartyLabel(tr(R.string.scoreboard), Modifier.fillMaxWidth())
                     Gap(6.dp)
-                    PartyRanking(names, scores.toList(), "Pkt.", Modifier.weight(1f).fillMaxWidth())
+                    PartyRanking(names, scores.toList(), tr(R.string.pts), Modifier.weight(1f).fillMaxWidth())
                     Gap(10.dp)
                     ChunkyButton(
-                        "Weiter: ${names[next]} malt", {
+                        tr(R.string.next_draws, names[next]), {
                             ctx.sfx.play(Sound.TAP)
                             drawer = next
                             beginTurn()
@@ -226,7 +228,7 @@ fun SketchGame(ctx: GameContext) {
                     )
                     Gap(6.dp)
                     ChunkyButton(
-                        "Spiel beenden", { phase = SkPhase.WINNER },
+                        tr(R.string.end_game), { phase = SkPhase.WINNER },
                         Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "🏁",
                     )
                     Gap(12.dp)
@@ -234,7 +236,7 @@ fun SketchGame(ctx: GameContext) {
             }
 
             SkPhase.WINNER -> PartyWinnerScreen(
-                names, scores.toList(), "Pkt.", ctx.sfx,
+                names, scores.toList(), tr(R.string.pts), ctx.sfx,
                 onAgain = { ctx.sfx.play(Sound.GO); startGame(names) },
                 onExit = ctx.onExit,
             )
@@ -282,7 +284,7 @@ private fun SketchBoard(
                 Box(Modifier.size(12.dp).clip(CircleShape).background(PlayerColors[drawer]))
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    "${names[drawer]} malt", color = Color.White, style = MaterialTheme.typography.titleMedium,
+                    tr(R.string.x_draws, names[drawer]), color = Color.White, style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f), maxLines = 1,
                 )
                 Text(
@@ -299,7 +301,7 @@ private fun SketchBoard(
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                 ) {
                     Text(
-                        if (peek) term else "👁 Begriff", style = MaterialTheme.typography.labelLarge,
+                        if (peek) term else tr(R.string.show_word), style = MaterialTheme.typography.labelLarge,
                         color = if (peek) Jux.Bg else Jux.Muted, maxLines = 1,
                     )
                 }
@@ -384,21 +386,21 @@ private fun SketchBoard(
                     Modifier.size(44.dp).clip(CircleShape).background(Jux.Surface)
                         .clickable { if (lines.isNotEmpty()) { lines.removeAt(lines.lastIndex); ctx.sfx.play(Sound.FLIP, 0.6f) } },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.AutoMirrored.Rounded.Undo, "Rückgängig", tint = Color.White) }
+                ) { Icon(Icons.AutoMirrored.Rounded.Undo, tr(R.string.undo), tint = Color.White) }
                 Spacer(Modifier.width(6.dp))
                 Box(
                     Modifier.size(44.dp).clip(CircleShape).background(Jux.Surface)
                         .clickable { lines.clear(); ctx.sfx.play(Sound.POP, 0.6f) },
                     contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Rounded.Delete, "Alles löschen", tint = Jux.Coral) }
+                ) { Icon(Icons.Rounded.Delete, tr(R.string.clear_all), tint = Jux.Coral) }
             }
             Gap(10.dp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ChunkyButton(
-                    "Erraten!", { picking = true; ctx.sfx.play(Sound.POP) },
+                    tr(R.string.guessed), { picking = true; ctx.sfx.play(Sound.POP) },
                     Modifier.weight(1.3f), color = Jux.Mint, emoji = "🎉",
                 )
-                ChunkyButton("Aufgeben", onGiveUp, Modifier.weight(1f), color = Jux.Surface3, emoji = "🏳️")
+                ChunkyButton(tr(R.string.give_up), onGiveUp, Modifier.weight(1f), color = Jux.Surface3, emoji = "🏳️")
             }
             Gap(12.dp)
         }
@@ -413,7 +415,7 @@ private fun SketchBoard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text("🙋", fontSize = 56.sp)
-                    BigLabel("Wer hat's erraten?", color = Jux.Sun, size = 34)
+                    BigLabel(tr(R.string.who_guessed), color = Jux.Sun, size = 34)
                     Gap(14.dp)
                     val others = names.indices.filter { it != drawer }
                     LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -423,7 +425,7 @@ private fun SketchBoard(
                     }
                     Gap(10.dp)
                     ChunkyButton(
-                        "Doch nicht – weitermalen", { picking = false },
+                        tr(R.string.keep_drawing), { picking = false },
                         Modifier.fillMaxWidth(), color = Jux.Surface3, emoji = "↩️",
                     )
                 }

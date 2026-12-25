@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import com.kaiec.juxbox.ui.topBarPadding
 import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.animation.core.Animatable
@@ -129,20 +131,20 @@ fun FingerPickGame(ctx: GameContext) {
         if (fingers.isEmpty() && chosen == null) {
             Column(Modifier.align(Alignment.Center).padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("👆👆👆", fontSize = 56.sp)
-                BigLabel("Alle einen Finger aufs Display!", color = Jux.Sun, size = 30)
+                BigLabel(tr(R.string.finger_all), color = Jux.Sun, size = 30)
                 Text(
-                    "Liegen lassen, bis einer ausgewählt ist.", color = Jux.Muted, textAlign = TextAlign.Center,
+                    tr(R.string.finger_hold), color = Jux.Muted, textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp),
                 )
             }
         } else if (chosen == null && fingers.size == 1) {
             Text(
-                "Noch mehr Finger! ✋", color = Jux.Muted, style = MaterialTheme.typography.titleLarge,
+                tr(R.string.finger_more), color = Jux.Muted, style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.align(Alignment.TopCenter).topBarPadding().padding(top = 40.dp),
             )
         } else if (winner != null && reveal.value > 0.6f) {
             BigLabel(
-                "Du bist dran! 🎉", Modifier.align(Alignment.TopCenter).topBarPadding().padding(top = 60.dp),
+                tr(R.string.finger_you), Modifier.align(Alignment.TopCenter).topBarPadding().padding(top = 60.dp),
                 color = Color.White, size = 38,
             )
         }

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.ui
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -183,7 +185,7 @@ fun GameScreen(
             Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, onExit, contentDescription = "Zurück")
+            RoundButton(Icons.AutoMirrored.Rounded.ArrowBack, onExit, contentDescription = tr(R.string.back))
             Spacer(Modifier.width(12.dp))
             Text(
                 title, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -204,7 +206,7 @@ fun BoxScope.FloatingExit(onExit: () -> Unit, modifier: Modifier = Modifier) {
     RoundButton(
         Icons.AutoMirrored.Rounded.ArrowBack, onExit,
         modifier.align(Alignment.CenterStart).padding(start = 8.dp),
-        color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = "Zurück",
+        color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = tr(R.string.back),
     )
 }
 
@@ -285,7 +287,7 @@ fun Gap(h: Dp) = Spacer(Modifier.height(h))
 fun ComingSoon(title: String, onExit: () -> Unit) {
     GameScreen(title, onExit) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            BigLabel("Kommt bald! 🚧", color = Jux.Sun)
+            BigLabel(tr(R.string.coming_soon), color = Jux.Sun)
         }
     }
 }

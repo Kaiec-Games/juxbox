@@ -1,7 +1,9 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.core.byLang
+
 /** Easy-to-draw nouns for "Malen & Raten". */
-internal val SketchWords: List<String> = commaList(
+internal val SketchWordsDe: List<String> = commaList(
     // Natur & Wetter
     "Haus, Baum, Sonne, Mond, Stern, Wolke, Regenbogen, Blume, Pilz, Kaktus, Tannenbaum, Blatt, Sonnenblume, Rose, " +
         "Berg, Vulkan, Insel, Blitz, Regen, Schneeflocke, Feuer, Welle, Schneemann, Kürbis, Nest, Spinnennetz, " +
@@ -30,3 +32,5 @@ internal val SketchWords: List<String> = commaList(
         "Auto, Fahrrad, Zug, Flugzeug, Schiff, Segelboot, Bus, Traktor, Hubschrauber, Heißluftballon, U-Boot, " +
         "Feuerwehrauto, Roller, Kran"
 )
+
+internal val SketchWords get() = byLang(SketchWordsDe, SketchWordsEn)

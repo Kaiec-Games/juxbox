@@ -1,7 +1,9 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.core.byLang
+
 /** Statements for "Ich hab noch nie …" (full sentences; some need "Ich bin noch nie"). */
-internal val NeverKids: List<String> = lineList(
+internal val NeverKidsDe: List<String> = lineList(
     """
     Ich hab noch nie im Unterricht geschlafen.
     Ich hab noch nie mit meinen Kuscheltieren gesprochen.
@@ -110,7 +112,7 @@ internal val NeverKids: List<String> = lineList(
     """
 )
 
-internal val NeverTeens: List<String> = lineList(
+internal val NeverTeensDe: List<String> = lineList(
     """
     Ich hab noch nie eine Nachricht an die falsche Person geschickt.
     Ich hab noch nie einen Test komplett vergessen.
@@ -216,3 +218,7 @@ internal val NeverTeens: List<String> = lineList(
     Ich hab noch nie aus Versehen „Hab dich lieb, tschüss!“ am Telefon gesagt – zu jemandem, der gar nicht zur Familie gehört.
     """
 )
+
+internal val NeverKids get() = byLang(NeverKidsDe, NeverKidsEn)
+
+internal val NeverTeens get() = byLang(NeverTeensDe, NeverTeensEn)

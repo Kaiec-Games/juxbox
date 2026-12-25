@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.R
+import com.kaiec.juxbox.core.tr
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -80,15 +82,15 @@ fun NeverHaveGame(ctx: GameContext) {
         forward = true
     }
 
-    GameScreen("Ich hab noch nie …", ctx.onExit) {
+    GameScreen(tr(R.string.g_neverhave), ctx.onExit) {
         Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             PartyPillRow(
-                listOf(false, true), teens, { if (it) "😎 Teens" else "🧒 Kids" },
+                listOf(false, true), teens, { if (it) tr(R.string.teens) else tr(R.string.kids) },
                 { setLevel(it); ctx.sfx.play(Sound.TAP) }, color = Jux.Mint,
             )
             Gap(10.dp)
             Text(
-                "Hast du's schon mal gemacht? Finger runter! ✋",
+                tr(R.string.never_question),
                 color = Jux.Sun, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center,
             )
             Gap(10.dp)
@@ -130,7 +132,7 @@ fun NeverHaveGame(ctx: GameContext) {
                         )
                     }
                     Text(
-                        "Karte ${i + 1}", color = Jux.Bg.copy(alpha = 0.55f),
+                        tr(R.string.card_x, i + 1), color = Jux.Bg.copy(alpha = 0.55f),
                         style = MaterialTheme.typography.labelMedium,
                         modifier = Modifier.align(Alignment.BottomCenter),
                     )
@@ -138,15 +140,15 @@ fun NeverHaveGame(ctx: GameContext) {
             }
             Gap(8.dp)
             Text(
-                "Tippen oder wischen für die nächste Karte · Alle starten mit 5 Fingern 🖐",
+                tr(R.string.never_hint),
                 color = Jux.Faint, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
             )
             Gap(10.dp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 ChunkyButton(
-                    "zurück", ::back, Modifier.weight(1f), color = Jux.Surface3, emoji = "⬅️", enabled = idx > 0,
+                    tr(R.string.back_small), ::back, Modifier.weight(1f), color = Jux.Surface3, emoji = "⬅️", enabled = idx > 0,
                 )
-                ChunkyButton("Weiter", ::next, Modifier.weight(1.4f), color = Jux.Mint, emoji = "👉")
+                ChunkyButton(tr(R.string.next), ::next, Modifier.weight(1.4f), color = Jux.Mint, emoji = "👉")
             }
             Gap(16.dp)
         }
