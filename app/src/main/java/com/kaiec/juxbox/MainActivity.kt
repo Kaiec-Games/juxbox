@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.ui.Modifier
 import com.kaiec.juxbox.core.GameContext
+import com.kaiec.juxbox.ui.hideSystemBars
 import com.kaiec.juxbox.core.GameInfo
 import com.kaiec.juxbox.core.Prefs
 import com.kaiec.juxbox.core.Sfx
@@ -42,6 +43,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
         sfx = Sfx(this, prefs)
+        window.hideSystemBars()
 
         setContent {
             JuxTheme {
@@ -74,6 +76,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    // Some devices bring the bars back after another app or the shade had focus.
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) window.hideSystemBars()
     }
 
     override fun onDestroy() {

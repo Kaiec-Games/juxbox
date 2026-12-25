@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.topBarPadding
+import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -7,9 +9,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -138,14 +138,14 @@ fun FingerPickGame(ctx: GameContext) {
         } else if (chosen == null && fingers.size == 1) {
             Text(
                 "Noch mehr Finger! ✋", color = Jux.Muted, style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 40.dp),
+                modifier = Modifier.align(Alignment.TopCenter).topBarPadding().padding(top = 40.dp),
             )
         } else if (winner != null && reveal.value > 0.6f) {
             BigLabel(
-                "Du bist dran! 🎉", Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 60.dp),
+                "Du bist dran! 🎉", Modifier.align(Alignment.TopCenter).topBarPadding().padding(top = 60.dp),
                 color = Color.White, size = 38,
             )
         }
-        Box(Modifier.fillMaxSize().navigationBarsPadding()) { FloatingExit(ctx.onExit) }
+        Box(Modifier.fillMaxSize().bottomBarPadding()) { FloatingExit(ctx.onExit) }
     }
 }

@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.ui.topBarPadding
+import com.kaiec.juxbox.ui.bottomBarPadding
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -14,9 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -187,7 +187,7 @@ fun PinballGame(ctx: GameContext) {
             }
         },
     ) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
+        Column(Modifier.fillMaxSize().topBarPadding().bottomBarPadding()) {
             if (st.mode == PMode.CLASSIC) ClassicHud(st, ctx)
             Canvas(Modifier.weight(1f).fillMaxWidth().padding(6.dp)) {
                 if (st.frame < 0) return@Canvas
@@ -206,7 +206,7 @@ fun PinballGame(ctx: GameContext) {
             // bottom-left corner: the one spot that is neither table nor a player's lives
             RoundButton(
                 Icons.AutoMirrored.Rounded.ArrowBack, ctx.onExit,
-                Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(10.dp),
+                Modifier.align(Alignment.BottomStart).bottomBarPadding().padding(10.dp),
                 color = Color.Black.copy(alpha = 0.45f), size = 40.dp, contentDescription = "Zurück",
             )
         }
@@ -500,7 +500,7 @@ private fun ClassicHud(st: PinballState, ctx: GameContext) {
 
 @Composable
 private fun DuelLives(st: PinballState) {
-    Box(Modifier.fillMaxSize().navigationBarsPadding().statusBarsPadding().padding(12.dp)) {
+    Box(Modifier.fillMaxSize().bottomBarPadding().topBarPadding().padding(12.dp)) {
         if (st.frame >= 0) {
             Text(
                 "❤️".repeat(st.lives[0].coerceAtLeast(0)), fontSize = 16.sp,
@@ -543,7 +543,7 @@ private fun ReadyCard(st: PinballState, onGo: () -> Unit) {
 @Composable
 private fun ModeSelect(onPick: (PMode) -> Unit, onExit: () -> Unit) {
     Column(
-        Modifier.fillMaxSize().background(Jux.Bg).statusBarsPadding().navigationBarsPadding().padding(20.dp),
+        Modifier.fillMaxSize().background(Jux.Bg).topBarPadding().bottomBarPadding().padding(20.dp),
         verticalArrangement = Arrangement.Center,
     ) {
         BigLabel("Wie wollt ihr spielen?", Modifier.fillMaxWidth(), Jux.Sun, 32)

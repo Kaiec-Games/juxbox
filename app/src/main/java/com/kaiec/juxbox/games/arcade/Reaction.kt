@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.ui.topBarPadding
+import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -10,8 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -160,7 +160,7 @@ fun ReactionGame(ctx: GameContext) {
         } else st.nextRound()
     }
 
-    Box(Modifier.fillMaxSize().background(Jux.Bg2).statusBarsPadding().navigationBarsPadding()) {
+    Box(Modifier.fillMaxSize().background(Jux.Bg2).topBarPadding().bottomBarPadding()) {
         PlayerZones(n, Modifier.padding(6.dp)) { p ->
             ReactionZone(st, p, solo) { tap(p) }
         }

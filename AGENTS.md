@@ -38,6 +38,8 @@ Release signing: if `JUXBOX_UPLOAD_*` properties are set in `~/.gradle/gradle.pr
 - an `IntRange` makes the start sheet show a player-count picker, and the game reads `ctx.players`. If `soloLabel` is set, `players == 1` means "vs. computer".
 - `null` is used for party games that run their own setup (names via `PlayerNamesSetup`). Then `ctx.players == 0`.
 
+The whole app runs fullscreen: `MainActivity` hides the system bars (immersive mode: a swipe only shows them briefly). Bottom sheets and dialogs have their own window, so their content must call `HideSystemBarsInDialog()`, or the bars come back while they are open. The normal `statusBarsPadding()` / `navigationBarsPadding()` drop to zero, so screens use `topBarPadding()` / `bottomBarPadding()` / `barsPadding()` from `ui/Insets.kt`. These keep the bars' space and stay clear of camera cutouts.
+
 **`GameContext`** is the only thing a game receives: `players`, `onExit`, `sfx` (sound + haptics) and `prefs`. Games keep their state in local `remember` state. There are no ViewModels.
 
 **Three families of games, each with its own shared kit:**

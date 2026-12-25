@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.party
 
+import com.kaiec.juxbox.ui.topBarPadding
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -399,13 +399,13 @@ private fun ForeheadRound(
         LaunchedEffect(armed) { if (armed) { delay(2500); armed = false } }
         RoundButton(
             Icons.Rounded.Close, { if (armed) onCancel() else armed = true },
-            Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(10.dp),
+            Modifier.align(Alignment.TopEnd).topBarPadding().padding(10.dp),
             color = if (armed) Jux.Coral else Color.Black.copy(alpha = 0.35f), size = 40.dp, contentDescription = "Runde abbrechen",
         )
         if (armed) {
             Text(
                 "Nochmal tippen = Runde abbrechen", color = Color.White, style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 58.dp, end = 10.dp)
+                modifier = Modifier.align(Alignment.TopEnd).topBarPadding().padding(top = 58.dp, end = 10.dp)
                     .background(Jux.Coral, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 6.dp),
             )
         }

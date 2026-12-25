@@ -1,5 +1,6 @@
 package com.kaiec.juxbox.games.brain
 
+import com.kaiec.juxbox.ui.barsPadding
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -165,7 +165,7 @@ private fun ChaosRound(ctx: GameContext, restart: () -> Unit) {
     }
 
     Box(Modifier.fillMaxSize().background(Jux.Bg2)) {
-        PlayerZones(players, Modifier.systemBarsPadding().padding(6.dp)) { p ->
+        PlayerZones(players, Modifier.barsPadding().padding(6.dp)) { p ->
             ChaosZone(
                 player = p,
                 compact = players > 2,

@@ -67,6 +67,7 @@ private val COMPONENTS = listOf(
 @Composable
 fun LicensesDialog(onDismiss: () -> Unit) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false)) {
+        HideSystemBarsInDialog()
         GameScreen("Lizenzen", onDismiss) {
             LazyColumn(
                 Modifier.fillMaxSize().padding(horizontal = 16.dp),

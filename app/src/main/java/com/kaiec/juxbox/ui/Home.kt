@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,9 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -90,7 +87,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Column(Modifier.statusBarsPadding().padding(top = 14.dp)) {
+                Column(Modifier.topBarPadding().padding(top = 14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Logo(Modifier.weight(1f))
                         RoundButton(Icons.Rounded.Settings, { settings = true }, contentDescription = "Einstellungen")
@@ -124,7 +121,7 @@ fun HomeScreen(
                 }
             }
             item(span = { GridItemSpan(maxLineSpan) }) {
-                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars).height(24.dp))
+                Spacer(Modifier.bottomBarPadding().height(24.dp))
             }
         }
     }
@@ -205,6 +202,7 @@ private fun StartSheet(g: GameInfo, prefs: Prefs, onDismiss: () -> Unit, onStart
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Jux.Surface,
     ) {
+        HideSystemBarsInDialog()
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 26.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
@@ -260,6 +258,7 @@ private fun SettingsSheet(prefs: Prefs, onDismiss: () -> Unit) {
     }
     if (licenses) LicensesDialog { licenses = false }
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Jux.Surface) {
+        HideSystemBarsInDialog()
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp).padding(bottom = 30.dp)) {
             Text("Einstellungen", style = MaterialTheme.typography.headlineMedium)
             Gap(12.dp)

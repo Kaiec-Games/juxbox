@@ -1,12 +1,12 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.ui.topBarPadding
+import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -96,7 +96,7 @@ fun HockeyGame(ctx: GameContext) {
         frame++
     }
 
-    Box(Modifier.fillMaxSize().background(Jux.Bg2).statusBarsPadding().navigationBarsPadding()) {
+    Box(Modifier.fillMaxSize().background(Jux.Bg2).topBarPadding().bottomBarPadding()) {
         Canvas(
             Modifier.fillMaxSize().padding(8.dp).pointerInput(vsAi) {
                 awaitPointerEventScope {

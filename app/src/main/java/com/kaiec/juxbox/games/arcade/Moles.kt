@@ -1,5 +1,7 @@
 package com.kaiec.juxbox.games.arcade
 
+import com.kaiec.juxbox.ui.topBarPadding
+import com.kaiec.juxbox.ui.bottomBarPadding
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -12,11 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -110,7 +110,7 @@ fun MolesGame(ctx: GameContext) {
         else { ctx.sfx.play(Sound.POP, 0.8f, if (pop.type == MoleType.GOLD) 1.4f else 1f); ctx.sfx.buzz(20) }
     }
 
-    Box(Modifier.fillMaxSize().background(Jux.Bg2).statusBarsPadding().navigationBarsPadding()) {
+    Box(Modifier.fillMaxSize().background(Jux.Bg2).topBarPadding().bottomBarPadding()) {
         PlayerZones(n, Modifier.padding(6.dp)) { p -> MoleZone(st, p) { pop -> hit(p, pop) } }
         FloatingExit(ctx.onExit)
 
