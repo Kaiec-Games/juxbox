@@ -1,6 +1,6 @@
 # Juxbox – Spielesammlung für ein Handy
 
-22 Spiele für 1 bis 20 Spieler an **einem** Android-Handy, komplett offline, ohne Werbung und ohne Datensammlung. Gedacht für Kinder und Jugendliche: Duelle, bei denen alle gleichzeitig spielen, Knobelspiele und Partyspiele zum Herumreichen.
+23 Spiele für 1 bis 20 Spieler an **einem** Android-Handy, komplett offline, ohne Werbung und ohne Datensammlung. Gedacht für Kinder und Jugendliche: Duelle, bei denen alle gleichzeitig spielen, Knobelspiele und Partyspiele zum Herumreichen.
 
 Welche Spiele es gibt und warum genau diese, steht in [GAMES.md](GAMES.md).
 
@@ -14,7 +14,7 @@ Welche Spiele es gibt und warum genau diese, steht in [GAMES.md](GAMES.md).
 | Schlangen (2–4) | Farbfolge (1–4) | Malen & Raten (3+) |
 | Hamster hauen (1–4) | Rechenduell (1–4) | Wahrheit oder Pflicht (2+) |
 | Flipper (1–4, zu zweit auch als Duell) | Farbchaos (1–4) | Ich hab noch nie … (3+) |
-| | | Werwolf (5–20, mit Sprachausgabe) |
+| Taktfieber (1–2, abwechselnd, Duell oder Duett) | | Werwolf (5–20, mit Sprachausgabe) |
 | | | Wer bin ich? (2+) |
 | | | Buchstabenblitz (2+) |
 | | | Fingerwahl (2–8) |
@@ -44,6 +44,7 @@ Die App fordert keine Internet-Berechtigung an, nur `VIBRATE`.
 | `ui/Overlays.kt` | Countdown, Sieger-Bildschirm mit Konfetti, Game-Loop |
 | `ui/PartyKit.kt` | Namenseingabe und „Gib das Handy an …“-Bildschirm |
 | `ui/Home.kt` | Startseite, Startblatt mit Anleitung und Spielerzahl, Einstellungen |
+| `music/` | Musik für Taktfieber, live berechnet: Instrumente, Songs, Begleitung, Endlos-Generator, Ausgabe |
 | `games/arcade/` | Action-Spiele und Hilfsfunktionen; `PinballEngine.kt` ist die Flipper-Physik (Kugel, Wände, Bumper, Flipper) |
 | `games/brain/` | Brett- und Denkspiele (inkl. Computergegner) |
 | `games/party/` | Partyspiele und ihre Wort- und Fragenlisten |

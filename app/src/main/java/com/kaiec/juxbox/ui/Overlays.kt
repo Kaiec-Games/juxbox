@@ -132,6 +132,8 @@ fun ResultOverlay(
     confetti: Boolean = true,
     scores: List<Pair<Color, String>> = emptyList(),
     againLabel: String = "Nochmal",
+    exitLabel: String = "Beenden",
+    exitEmoji: String = "🏠",
 ) {
     val pop = remember { Animatable(0.3f) }
     // Ignore button taps for a moment: in tap-mashing games (Tauziehen, Hamster …) a finger that was
@@ -175,7 +177,7 @@ fun ResultOverlay(
             }
             Gap(6.dp)
             ChunkyButton(againLabel, { if (armed) onAgain() }, Modifier.widthIn(min = 220.dp), color = Jux.Mint, emoji = "🔁")
-            ChunkyButton("Beenden", { if (armed) onExit() }, Modifier.widthIn(min = 220.dp), color = Jux.Surface3, emoji = "🏠")
+            ChunkyButton(exitLabel, { if (armed) onExit() }, Modifier.widthIn(min = 220.dp), color = Jux.Surface3, emoji = exitEmoji)
         }
     }
 }

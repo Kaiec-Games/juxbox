@@ -8,7 +8,7 @@
 - **Jugendschutz**: keine Trinkspiele und keine 18+-Inhalte. Alle Texte sind für 8- bis 16-Jährige geschrieben.
 - **Offline**: Alles läuft auf einem Gerät. Online-Funktionen entfallen.
 
-## Stufe A – in Version 0.1 umgesetzt (22 Spiele)
+## Stufe A – in Version 0.1 umgesetzt (23 Spiele)
 
 | # | Spiel | Kategorie | Spieler | Einfachheit | Beliebtheit | Begründung |
 |---|---|---|---|---|---|---|
@@ -34,8 +34,9 @@
 | 20 | **Werwolf** | Party | 5–20 | 3 | 5 | Auf Wunsch vorgezogen. Rollen werden per Herumreichen verteilt, die App führt die Spielleitung durch Nacht und Tag (Seherin, Hexe, Jäger) und liest optional per Sprachausgabe vor. |
 | 21 | **Wer bin ich?** | Party | 2+ | 5 | 4 | Auf Wunsch vorgezogen. Nutzt die Technik von Stirnraten mit 232 Figuren und berühmten Personen. |
 | 22 | **Flipper** | Action | 1–4 | 2 | 4 | Auf Wunsch ergänzt. Klassisch: 1–4 Spieler abwechselnd mit 3 Kugeln, JUXBOX-Ziele und Multiball. Zu zweit zusätzlich ein Flipper-Duell mit Flippern an beiden Enden. |
+| 23 | **Taktfieber** | Action | 1–2 | 2 | 5 | Auf Wunsch ergänzt. Rhythmusspiel mit fallenden Kacheln, 11 Songs (gemeinfreie Klassiker und eigene) und Endlosmodus. Zu zweit abwechselnd, als Duell oder als Duett gegenüber. Die Musik wird live auf dem Gerät erzeugt. |
 
-Ergebnis: 6 Action-, 6 Knobel- und 10 Partyspiele. Jede Spielerzahl von 1 bis 20 ist abgedeckt.
+Ergebnis: 7 Action-, 6 Knobel- und 10 Partyspiele. Jede Spielerzahl von 1 bis 20 ist abgedeckt.
 
 ## Stufe B – als Nächstes (mittlerer Aufwand)
 

@@ -5,6 +5,7 @@ import com.kaiec.juxbox.games.arcade.MolesGame
 import com.kaiec.juxbox.games.arcade.PinballGame
 import com.kaiec.juxbox.games.arcade.ReactionGame
 import com.kaiec.juxbox.games.arcade.SnakesGame
+import com.kaiec.juxbox.games.arcade.TileGame
 import com.kaiec.juxbox.games.arcade.TugGame
 import com.kaiec.juxbox.games.brain.ColorChaosGame
 import com.kaiec.juxbox.games.brain.FourRowGame
@@ -71,6 +72,14 @@ val Games: List<GameInfo> = listOf(
             "Handy schütteln gibt einen Rempler. Triff die Bumper und sammle J-U-X-B-O-X für einen Multiball! " +
             "Mehrere Spieler wechseln sich ab, jeder hat 3 Kugeln. Zu zweit gibt es zusätzlich das Flipper-Duell.",
         content = { PinballGame(it) },
+    ),
+    GameInfo(
+        "tiles", "Taktfieber", "🎹", "Triff die Kacheln und spiel den Song!",
+        Category.DUEL, Jux.Grape, 1..2, "1–2",
+        "Kacheln fallen im Takt der Musik. Tippe sie an, wenn sie die Linie erreichen – jede spielt ein Stück der Melodie. " +
+            "Lange Kacheln hältst du gedrückt. Ein Fehler kostet ein Herz, 25 Treffer am Stück bringen eins zurück. " +
+            "Zu zweit spielt ihr abwechselnd, als Duell oder als Duett gegenüber. Mit Ton macht es am meisten Spaß!",
+        content = { TileGame(it) },
     ),
 
     // ---- Knobeln: board, memory and quick-thinking games -----------------------------
