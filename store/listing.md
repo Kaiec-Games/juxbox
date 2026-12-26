@@ -1,16 +1,20 @@
 # Juxbox – Store-Eintrag (Google Play)
 
-Standardsprache: **Deutsch (de-DE)**, Übersetzung: **Englisch (en-US)**, siehe unten.
+Stand: Version **0.2.0** (Versionscode 3). Datei zum Hochladen: `dist/Juxbox-0.2.0.aab`.
 
-## App-Name (max. 30)
+Standardsprache ist **Deutsch (de-DE)**. **Englisch (en-US)** kommt mit dieser Version neu dazu: in der Play Console als Übersetzung anlegen, dann Texte, Vorstellungsgrafik und Screenshots eintragen.
+
+## Deutsch (de-DE)
+
+### App-Name (max. 30)
 
 Juxbox: Partyspiele & Duelle
 
-## Kurzbeschreibung (max. 80)
+### Kurzbeschreibung (max. 80)
 
 23 Spiele für ein Handy: Duelle, Knobeln und Partyspiele für 1 bis 20 Spieler
 
-## Vollständige Beschreibung (max. 4000)
+### Vollständige Beschreibung (max. 4000)
 
 Ein Handy, viele Spieler, jede Menge Spaß! Juxbox bringt 23 Spiele auf dein Smartphone – für Duelle, bei denen alle gleichzeitig tippen, für kniffliges Knobeln und für Partyspiele, bei denen das Handy reihum geht.
 
@@ -22,7 +26,7 @@ Der Bildschirm wird aufgeteilt, jeder bekommt sein eigenes Feld – bis zu 4 Spi
 • Schlangen – Weich aus und schneid den anderen den Weg ab
 • Hamster hauen – Hau die Hamster, aber nicht die Bomben!
 • Flipper – Klassisch mit 3 Kugeln oder als Flipper-Duell
-• Taktfieber – Triff die Kacheln im Takt: allein, abwechselnd, als Duell oder Duett
+• Taktfieber – Triff die Kacheln im Takt der Musik: 11 Songs und ein Endlos-Modus, allein, abwechselnd, als Duell oder Duett
 
 🧠 KNOBELN – ZU ZWEIT ODER ALLEIN
 • Tic-Tac-Toe und Viererreihe – gegen Freunde oder den Computer in drei Stufen
@@ -46,10 +50,32 @@ Der Bildschirm wird aufgeteilt, jeder bekommt sein eigenes Feld – bis zu 4 Spi
 • Komplett offline – keine Internetverbindung nötig, perfekt für Auto, Zug und Urlaub
 • Keine Werbung, keine In-App-Käufe
 • Keine Anmeldung und keine Datensammlung
+• Auf Deutsch und Englisch
 • Alle Inhalte sind für Kinder und Jugendliche geschrieben
 • Spielernamen und Rekorde werden nur auf deinem Handy gespeichert
 
 Viel Spaß beim Spielen!
+
+### Was ist neu in 0.2.0 (max. 500)
+
+Neu in dieser Version:
+• Neues Spiel „Taktfieber“: Triff die Kacheln im Takt der Musik – allein, abwechselnd, als Duell oder als Duett. 11 Songs und ein Endlos-Modus.
+• Juxbox gibt es jetzt auch auf Englisch.
+• Flipper: Die Kugel rollt flüssiger und bleibt nicht mehr hängen.
+• Gewählte Knöpfe verschwinden nicht mehr, und deine Auswahl bleibt gespeichert.
+
+### Grafiken
+
+- Vorstellungsgrafik: `feature-1024x500.png`
+- Screenshots:
+  1. `screens/01-home.png` – 23 Spiele für ein Handy
+  2. `screens/02-taktfieber.png` – Triff die Kacheln im Takt
+  3. `screens/03-hamster.png` – Bis zu 4 spielen gleichzeitig
+  4. `screens/04-party.png` – Partyspiele für bis zu 20
+  5. `screens/05-imposter.png` – Wer ist der Imposter?
+  6. `screens/06-flipper.png` – Flipper, Air Hockey & mehr
+  7. `screens/07-viererreihe.png` – Knobeln – auch allein
+  8. `screens/08-airhockey.png` – Duelle zu zweit
 
 ## English (en-US)
 
@@ -73,7 +99,7 @@ The screen is split and everyone gets their own zone – up to 4 players on one 
 • Snakes – Dodge and cut the others off
 • Whack a Hamster – Whack the hamsters, but not the bombs!
 • Pinball – Classic with 3 balls or as a pinball duel
-• On the Beat – Hit the tiles in time: alone, taking turns, as a duel or a duet
+• On the Beat – Hit the tiles in time with the music: 11 songs and an endless mode, alone, taking turns, as a duel or a duet
 
 🧠 PUZZLES – TOGETHER OR ALONE
 • Tic-Tac-Toe and Four in a Row – against friends or the computer, with three levels
@@ -97,21 +123,57 @@ The screen is split and everyone gets their own zone – up to 4 players on one 
 • Completely offline – no internet needed, perfect for the car, the train and vacations
 • No ads, no in-app purchases
 • No sign-up and no data collection
+• In English and German
 • All content is written for kids and teens
 • Player names and records are only stored on your phone
 
 Have fun playing!
 
-## Store-Einstellungen
+### What's new in 0.2.0 (max. 500)
+
+New in this version:
+• New game “On the Beat”: hit the tiles in time with the music – alone, taking turns, as a duel or a duet. 11 songs and an endless mode.
+• Juxbox is now available in English.
+• Pinball: the ball rolls more smoothly and no longer gets stuck.
+• Selected buttons no longer disappear, and your choices are saved.
+
+### Graphics
+
+- Feature graphic: `feature-en-1024x500.png`
+- Screenshots:
+  1. `screens/en/01-home.png` – 23 games for one phone
+  2. `screens/en/02-taktfieber.png` – Hit the tiles on the beat
+  3. `screens/en/03-hamster.png` – Up to 4 play at once
+  4. `screens/en/04-party.png` – Party games for up to 20
+  5. `screens/en/05-imposter.png` – Who is the imposter?
+  6. `screens/en/06-flipper.png` – Pinball, air hockey & more
+  7. `screens/en/07-viererreihe.png` – Puzzles – solo too
+  8. `screens/en/08-airhockey.png` – Duels for two
+
+## Store-Einstellungen (für beide Sprachen gleich)
 
 - App oder Spiel: **Spiel**
 - Kategorie: **Casual**
 - Tags: aus der angebotenen Liste z. B. Party, Lokaler Mehrspieler, Offline
 - E-Mail: kaiec.games@gmail.com
 - Datenschutzerklärung: https://kaiec-games.github.io/juxbox/privacy/
-
-## Grafiken
-
 - App-Symbol: `icon-512.png`
-- Vorstellungsgrafik: `feature-1024x500.png`
-- Screenshots (Telefon): `screens/01-home.png` … `screens/07-airhockey.png`
+
+## Versionshinweise zum Einfügen beim Release
+
+```
+<de-DE>
+Neu in dieser Version:
+• Neues Spiel „Taktfieber“: Triff die Kacheln im Takt der Musik – allein, abwechselnd, als Duell oder als Duett. 11 Songs und ein Endlos-Modus.
+• Juxbox gibt es jetzt auch auf Englisch.
+• Flipper: Die Kugel rollt flüssiger und bleibt nicht mehr hängen.
+• Gewählte Knöpfe verschwinden nicht mehr, und deine Auswahl bleibt gespeichert.
+</de-DE>
+<en-US>
+New in this version:
+• New game “On the Beat”: hit the tiles in time with the music – alone, taking turns, as a duel or a duet. 11 songs and an endless mode.
+• Juxbox is now available in English.
+• Pinball: the ball rolls more smoothly and no longer gets stuck.
+• Selected buttons no longer disappear, and your choices are saved.
+</en-US>
+```
